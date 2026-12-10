@@ -1,0 +1,17 @@
+{
+  "name": "climate-watch-api",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server/index.cjs"
+  },
+  "dependencies": {
+    "express": "5.1.0",
+    "express-rate-limit": "7.5.0",
+    "helmet": "8.1.0",
+    "multer": "2.5.0"
+  }
+}
