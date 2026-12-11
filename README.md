@@ -4,7 +4,7 @@ This package contains only the Express API. It does not include the website fron
 
 ## Deploy
 
-1. Extract this folder and upload its contents to a new GitHub repository. Render deploys web services from a Git repository; it does not deploy a source ZIP directly.
+1. Extract this folder and upload its contents to a GitHub repository. Render deploys web services from a Git repository; it does not deploy a source ZIP directly. The package includes a Dockerfile for Render Docker-runtime services and `render.yaml` for native Node Blueprint deployment.
 2. In Render, create a **Blueprint** from that repository and use `render.yaml`.
 3. Enter `ADMIN_EMAIL` and a new `ADMIN_PASSWORD` when prompted. Use a unique password between 14 and 200 characters. Keep credentials in Render's environment settings, not in source files or chat.
 4. The Blueprint provisions a persistent disk at `/var/data`. The database and uploaded images are stored there; persistent storage and the selected Render service plan may incur charges.
