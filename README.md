@@ -28,4 +28,4 @@ The first backend deployment starts a new database, seeds the default programs/s
 
 ## News feed
 
-The API syncs new articles from Climate Watch Online's public RSS feed at startup and every 15 minutes. It stores the headline, short RSS description, publication date, and source-hosted article image with an attributed link; it does not copy the full article text or media files. Imported stories are published automatically and link directly to the original article. The feed must be reachable from the Render service.
+The API syncs new articles from Climate Watch Online's public RSS feed at startup and every 15 minutes. It stores the headline, short RSS description, publication date, and source-hosted article image with an attributed link; if a feed item has no image, it checks up to five source article pages per sync for an Open Graph image. It does not copy the full article text or media files. Imported stories are published automatically and link directly to the original article. The feed must be reachable from the Render service.

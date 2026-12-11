@@ -91,6 +91,64 @@ function mediaUrl(value) {
   return "";
 }
 
+function htmlAttribute(tag, name) {
+  const match = tag.match(new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i"));
+  return match?.[1] ?? match?.[2] ?? match?.[3] ?? "";
+}
+
+function extractArticleImage(html) {
+  if (typeof html !== "string" || Buffer.byteLength(html, "utf8") > 2 * 1024 * 1024) return "";
+  const tags = html.match(/<meta\b[^>]*>/gi) || [];
+  for (const tag of tags) {
+    const property = (htmlAttribute(tag, "property") || htmlAttribute(tag, "name")).toLowerCase();
+    if (property !== "og:image" && property !== "og:image:secure_url") continue;
+    const candidate = decodeHtmlEntities(htmlAttribute(tag, "content"));
+    if (isClimateWatchOnlineUrl(candidate)) return new URL(candidate).toString();
+  }
+  return "";
+}
+
+async function fetchArticleImage(sourceUrl) {
+  const maxBytes = 2 * 1024 * 1024;
+  const signal = AbortSignal.timeout(10000);
+  let url = sourceUrl;
+
+  for (let redirects = 0; redirects <= 3; redirects += 1) {
+    if (!isSourceArticleUrl(url)) return "";
+    const response = await fetch(url, {
+      headers: { Accept: "text/html" },
+      redirect: "manual",
+      signal
+    });
+    if (response.status >= 300 && response.status < 400) {
+      const location = response.headers.get("location");
+      if (!location || redirects === 3) return "";
+      url = new URL(location, url).toString();
+      continue;
+    }
+    if (!response.ok || !isSourceArticleUrl(response.url)) return "";
+    const contentLength = Number(response.headers.get("content-length"));
+    if (Number.isFinite(contentLength) && contentLength > maxBytes) return "";
+
+    const reader = response.body?.getReader();
+    if (!reader) return "";
+    const chunks = [];
+    let size = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxBytes) {
+        await reader.cancel();
+        return "";
+      }
+      chunks.push(Buffer.from(value));
+    }
+    return extractArticleImage(Buffer.concat(chunks).toString("utf8"));
+  }
+  return "";
+}
+
 function parseNewsFeed(xml) {
   if (typeof xml !== "string" || Buffer.byteLength(xml, "utf8") > 2 * 1024 * 1024) {
     throw new Error("The Climate Watch Online RSS feed is invalid or too large.");
@@ -191,4 +249,4 @@ function importNewsItems(database, items, timestamp = () => new Date().toISOStri
   return imported;
 }
 
-module.exports = { importNewsItems, parseNewsFeed };
+module.exports = { extractArticleImage, fetchArticleImage, importNewsItems, parseNewsFeed };

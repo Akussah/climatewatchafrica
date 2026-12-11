@@ -11,7 +11,7 @@ const { validateSubmission } = require("./submissions.cjs");
 const { normalizePublicOrigin, robotsTxt, sitemapXml } = require("./seo.cjs");
 const { passwordHash, verifyPassword } = require("./passwords.cjs");
 const { provisionAdmin: provisionInitialAdmin } = require("./admin-provisioning.cjs");
-const { importNewsItems, parseNewsFeed } = require("./news-feed.cjs");
+const { fetchArticleImage, importNewsItems, parseNewsFeed } = require("./news-feed.cjs");
 
 const ROOT = path.resolve(__dirname, "..");
 const PERSISTENT_DATA_DIR = process.env.PERSISTENT_DATA_DIR
@@ -528,7 +528,17 @@ async function syncClimateWatchOnlineNews() {
       signal: AbortSignal.timeout(15000)
     });
     if (!response.ok) throw new Error(`RSS feed request failed (${response.status}).`);
-    const imported = importNewsItems(db, parseNewsFeed(await response.text()));
+    const items = parseNewsFeed(await response.text());
+    const hasImage = db.prepare("SELECT image FROM content_items WHERE source_url = ?");
+    const imageLookups = items.filter((item) => !item.image_url && !hasImage.get(item.source_url)?.image).slice(0, 5);
+    await Promise.all(imageLookups.map(async (item) => {
+      try {
+        item.image_url = await fetchArticleImage(item.source_url);
+      } catch (error) {
+        console.error(`Climate Watch Online image lookup failed for ${item.slug}:`, error.message);
+      }
+    }));
+    const imported = importNewsItems(db, items);
     if (imported) console.log(`Imported ${imported} new Climate Watch Online headline(s).`);
   } catch (error) {
     console.error("Climate Watch Online news sync failed:", error.message);
