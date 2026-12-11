@@ -25,3 +25,7 @@ After deployment, copy the Render service origin (for example, `https://climate-
 Rebuild and redeploy the frontend after changing the redirects. The administrator page remains `https://climatewatchafrica.netlify.app/admin/login`.
 
 The first backend deployment starts a new database, seeds the default programs/settings, and provisions the initial admin from the Render environment variables. Existing local database records are not included in this package.
+
+## News feed
+
+The API syncs new article headlines from Climate Watch Online's public RSS feed at startup and every 15 minutes. It stores the title, publication date, and original source link with attribution; it does not copy full article text or images. Imported headlines are published automatically and link directly to the original story. The feed must be reachable from the Render service.

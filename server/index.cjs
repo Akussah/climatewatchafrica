@@ -11,6 +11,7 @@ const { validateSubmission } = require("./submissions.cjs");
 const { normalizePublicOrigin, robotsTxt, sitemapXml } = require("./seo.cjs");
 const { passwordHash, verifyPassword } = require("./passwords.cjs");
 const { provisionAdmin: provisionInitialAdmin } = require("./admin-provisioning.cjs");
+const { importNewsItems, parseNewsFeed } = require("./news-feed.cjs");
 
 const ROOT = path.resolve(__dirname, "..");
 const PERSISTENT_DATA_DIR = process.env.PERSISTENT_DATA_DIR
@@ -57,6 +58,7 @@ db.exec(`
     featured INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
+    source_url TEXT NOT NULL DEFAULT '',
     UNIQUE(type, slug)
   );
   CREATE INDEX IF NOT EXISTS content_type_published ON content_items(type, published, updated_at);
@@ -72,6 +74,11 @@ db.exec(`
     value TEXT NOT NULL
   );
 `);
+const contentColumns = db.prepare("PRAGMA table_info(content_items)").all();
+if (!contentColumns.some((column) => column.name === "source_url")) {
+  db.exec("ALTER TABLE content_items ADD COLUMN source_url TEXT NOT NULL DEFAULT ''");
+}
+db.exec("CREATE UNIQUE INDEX IF NOT EXISTS content_source_url_unique ON content_items(source_url) WHERE source_url <> ''");
 
 const now = () => new Date().toISOString();
 const defaultSettings = {
@@ -243,7 +250,7 @@ app.get("/api/content", (req, res) => {
   const type = String(req.query.type || "");
   if (!allowed.has(type)) return res.status(400).json({ error: "Choose a valid content type." });
   const items = db.prepare(`
-    SELECT id, type, category, title, slug, excerpt, body, image, event_date, event_location, featured, created_at, updated_at
+    SELECT id, type, category, title, slug, excerpt, body, image, event_date, event_location, featured, created_at, updated_at, source_url
     FROM content_items WHERE type = ? AND published = 1 AND (? = '' OR category = ?)
     ORDER BY featured DESC, COALESCE(event_date, '') ASC, updated_at DESC
   `).all(type, type === "article" ? String(req.query.category || "") : "", type === "article" ? String(req.query.category || "") : "");
@@ -510,3 +517,24 @@ app.use((error, _req, res, _next) => {
 const port = Number(process.env.PORT) || 3001;
 const host = process.env.HOST || (production ? "0.0.0.0" : "127.0.0.1");
 app.listen(port, host, () => console.log(`Climate Watch Africa API listening on http://${host}:${port}`));
+
+let newsSyncRunning = false;
+async function syncClimateWatchOnlineNews() {
+  if (newsSyncRunning) return;
+  newsSyncRunning = true;
+  try {
+    const response = await fetch("https://climatewatchonline.com/feed/", {
+      headers: { Accept: "application/rss+xml, application/xml, text/xml" },
+      signal: AbortSignal.timeout(15000)
+    });
+    if (!response.ok) throw new Error(`RSS feed request failed (${response.status}).`);
+    const imported = importNewsItems(db, parseNewsFeed(await response.text()));
+    if (imported) console.log(`Imported ${imported} new Climate Watch Online headline(s).`);
+  } catch (error) {
+    console.error("Climate Watch Online news sync failed:", error.message);
+  } finally {
+    newsSyncRunning = false;
+  }
+}
+setTimeout(syncClimateWatchOnlineNews, 5000);
+setInterval(syncClimateWatchOnlineNews, 15 * 60 * 1000).unref();
