@@ -4,7 +4,7 @@ This package contains only the Express API. It does not include the website fron
 
 ## Deploy
 
-1. Extract this folder and upload its contents to a GitHub repository. Render deploys web services from a Git repository; it does not deploy a source ZIP directly. The package includes a Dockerfile for Render Docker-runtime services and `render.yaml` for native Node Blueprint deployment.
+1. Extract this folder and upload its contents to a GitHub repository. Render deploys web services from a Git repository; it does not deploy a source ZIP directly. The package includes a Dockerfile for Render Docker-runtime services and `render.yaml` for native Node Blueprint deployment. Its start command forces production mode and binds to `0.0.0.0:10000`, even if local-only `HOST`, `PORT`, or `NODE_ENV` values were copied into Render settings.
 2. In Render, create a **Blueprint** from that repository and use `render.yaml`.
 3. Enter `ADMIN_EMAIL` and a new `ADMIN_PASSWORD` when prompted. Use a unique password between 14 and 200 characters. Keep credentials in Render's environment settings, not in source files or chat.
 4. The Blueprint provisions a persistent disk at `/var/data`. The database and uploaded images are stored there; persistent storage and the selected Render service plan may incur charges.
@@ -28,4 +28,4 @@ The first backend deployment starts a new database, seeds the default programs/s
 
 ## News feed
 
-The API syncs new article headlines from Climate Watch Online's public RSS feed at startup and every 15 minutes. It stores the title, publication date, and original source link with attribution; it does not copy full article text or images. Imported headlines are published automatically and link directly to the original story. The feed must be reachable from the Render service.
+The API syncs new articles from Climate Watch Online's public RSS feed at startup and every 15 minutes. It stores the headline, short RSS description, publication date, and source-hosted article image with an attributed link; it does not copy the full article text or media files. Imported stories are published automatically and link directly to the original article. The feed must be reachable from the Render service.

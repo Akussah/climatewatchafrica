@@ -138,7 +138,7 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      imgSrc: ["'self'", "data:", "https://images.unsplash.com", "https://www.google-analytics.com"],
+      imgSrc: ["'self'", "data:", "https://images.unsplash.com", "https://climatewatchonline.com", "https://www.climatewatchonline.com", "https://www.google-analytics.com"],
       styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
       fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
       scriptSrc: ["'self'", "https://www.googletagmanager.com"],
@@ -514,8 +514,8 @@ app.use((error, _req, res, _next) => {
   res.status(500).json({ error: "Something went wrong. Please try again." });
 });
 
-const port = Number(process.env.PORT) || 3001;
-const host = process.env.HOST || (production ? "0.0.0.0" : "127.0.0.1");
+const port = Number(process.env.PORT) || (production ? 10000 : 3001);
+const host = production ? "0.0.0.0" : (process.env.HOST || "127.0.0.1");
 app.listen(port, host, () => console.log(`Climate Watch Africa API listening on http://${host}:${port}`));
 
 let newsSyncRunning = false;

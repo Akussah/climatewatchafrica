@@ -11,6 +11,10 @@ const parser = new XMLParser({
 });
 
 function isSourceArticleUrl(value) {
+  return isClimateWatchOnlineUrl(value);
+}
+
+function isClimateWatchOnlineUrl(value) {
   try {
     const url = new URL(value);
     return url.protocol === "https:"
@@ -21,6 +25,70 @@ function isSourceArticleUrl(value) {
   } catch {
     return false;
   }
+}
+
+function decodeHtmlEntities(value) {
+  return value
+    .replace(/&#(\d+);/g, (_match, code) => {
+      const point = Number(code);
+      return point <= 0x10ffff ? String.fromCodePoint(point) : "\uFFFD";
+    })
+    .replace(/&#x([0-9a-f]+);/gi, (_match, code) => {
+      const point = parseInt(code, 16);
+      return point <= 0x10ffff ? String.fromCodePoint(point) : "\uFFFD";
+    })
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, "\"")
+    .replace(/&apos;|&#39;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">");
+}
+
+function shortDescription(value, author = "") {
+  if (typeof value !== "string") return "";
+  let text = decodeHtmlEntities(value.replace(/<[^>]*>/g, " "))
+    .replace(/\s+/g, " ")
+    .trim();
+  if (author) {
+    const escapedAuthor = author.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    text = text.replace(new RegExp(`^(?:(?:Report\\s+)?By:?\\s*)?${escapedAuthor}(?:\\s*\\|\\s*[^|]*)?\\s*`, "i"), "");
+  }
+  text = text.replace(/^(?:(?:By|Report By):?\s+[^|]{1,140}\|\s*)/i, "");
+  text = text.replace(/^(?:\|\s*)?[^|]{0,100}\|\s*[A-Z][a-z]+\s+\d{1,2},\s+\d{4}\|\s*/, "");
+  if (text.length <= 220) return text;
+  const cut = text.slice(0, 217).lastIndexOf(" ");
+  return `${text.slice(0, cut > 120 ? cut : 217).trimEnd()}…`;
+}
+
+function urlFromSrcset(value) {
+  if (typeof value !== "string") return "";
+  const candidates = value.split(",").map((candidate) => {
+    const [url, size = "0w"] = candidate.trim().split(/\s+/);
+    return { url, width: Number.parseInt(size, 10) || 0 };
+  });
+  return candidates.sort((left, right) => right.width - left.width)[0]?.url || "";
+}
+
+function imageFromMarkup(markup) {
+  if (typeof markup !== "string") return "";
+  const tags = markup.match(/<img\b[^>]*>/gi) || [];
+  for (const tag of tags) {
+    const srcset = tag.match(/\bsrcset=["']([^"']+)["']/i)?.[1];
+    const src = tag.match(/\bsrc=["']([^"']+)["']/i)?.[1];
+    const candidate = decodeHtmlEntities(urlFromSrcset(srcset) || src || "");
+    if (candidate && isClimateWatchOnlineUrl(candidate)) return candidate;
+  }
+  return "";
+}
+
+function mediaUrl(value) {
+  const media = Array.isArray(value) ? value : [value];
+  for (const item of media) {
+    const url = typeof item === "string" ? item : item?.["@_url"];
+    if (url && isClimateWatchOnlineUrl(url)) return url;
+  }
+  return "";
 }
 
 function parseNewsFeed(xml) {
@@ -51,7 +119,19 @@ function parseNewsFeed(xml) {
     const sourceUrl = url.toString();
     if (seen.has(sourceUrl)) continue;
     seen.add(sourceUrl);
-    items.push({ title, slug, source_url: sourceUrl, published_at: new Date(timestamp).toISOString() });
+    const author = typeof entry["dc:creator"] === "string" ? entry["dc:creator"].trim() : "";
+    const imageUrl = mediaUrl(entry["media:content"])
+      || mediaUrl(entry["media:thumbnail"])
+      || imageFromMarkup(entry["content:encoded"])
+      || imageFromMarkup(entry.description);
+    items.push({
+      title,
+      slug,
+      excerpt: shortDescription(entry.description, author),
+      image_url: imageUrl,
+      source_url: sourceUrl,
+      published_at: new Date(timestamp).toISOString()
+    });
     if (items.length >= MAX_FEED_ITEMS) break;
   }
   return items;
@@ -59,27 +139,49 @@ function parseNewsFeed(xml) {
 
 function importNewsItems(database, items, timestamp = () => new Date().toISOString()) {
   const exists = database.prepare(
-    "SELECT 1 FROM content_items WHERE source_url = ? OR (type = 'article' AND slug = ?) LIMIT 1"
+    "SELECT id, source_url FROM content_items WHERE source_url = ? OR (type = 'article' AND slug = ?) LIMIT 1"
   );
+  const refresh = database.prepare(`UPDATE content_items SET
+    title = ?,
+    excerpt = CASE WHEN ? <> '' THEN ? ELSE excerpt END,
+    image = CASE WHEN ? <> '' THEN ? ELSE image END,
+    updated_at = ?
+    WHERE id = ?`);
   const insert = database.prepare(`INSERT OR IGNORE INTO content_items
     (id, type, category, title, slug, excerpt, body, image, event_date, event_location,
      published, featured, created_at, updated_at, source_url)
-    VALUES (?, 'article', 'news', ?, ?, ?, ?, '', '', '', 1, 0, ?, ?, ?)`);
+    VALUES (?, 'article', 'news', ?, ?, ?, ?, ?, '', '', 1, 0, ?, ?, ?)`);
   let imported = 0;
 
   for (const item of items) {
     if (!item || !item.title || !item.slug || !isSourceArticleUrl(item.source_url)) continue;
-    if (exists.get(item.source_url, item.slug)) continue;
     const publishedAt = Number.isFinite(Date.parse(item.published_at))
       ? new Date(item.published_at).toISOString()
       : timestamp();
-    const attribution = "Published by Climate Watch Online. Read the original story.";
+    const excerpt = item.excerpt || "Published by Climate Watch Online. Read the original story.";
+    const image = item.image_url && isClimateWatchOnlineUrl(item.image_url) ? item.image_url : "";
+    const existing = exists.get(item.source_url, item.slug);
+    if (existing) {
+      if (existing.source_url === item.source_url) {
+        refresh.run(
+          item.title.slice(0, 180),
+          item.excerpt,
+          excerpt,
+          image,
+          image,
+          publishedAt,
+          existing.id
+        );
+      }
+      continue;
+    }
     const result = insert.run(
       crypto.randomUUID(),
       item.title.slice(0, 180),
       item.slug.slice(0, 180),
-      attribution,
+      excerpt,
       "This story was published by Climate Watch Online. Visit the source site to read the full report.",
+      image,
       publishedAt,
       publishedAt,
       item.source_url

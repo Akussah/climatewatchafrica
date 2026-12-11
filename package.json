@@ -6,7 +6,7 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "start": "node server/index.cjs"
+    "start": "node server/render-start.cjs"
   },
   "dependencies": {
     "express": "5.1.0",
