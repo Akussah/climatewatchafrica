@@ -1,5 +1,5 @@
 const staticPaths = [
-  "/", "/about", "/mission", "/programs", "/projects", "/news", "/events",
+  "/", "/about", "/mission", "/programs", "/projects", "/news", "/live", "/events",
   "/get-involved", "/volunteer", "/membership", "/partnerships", "/donations",
   "/contact", "/privacy", "/terms",
   "/programs/environmental-education", "/programs/climate-advocacy",

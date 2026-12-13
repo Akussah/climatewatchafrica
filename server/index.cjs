@@ -143,6 +143,7 @@ app.use(helmet({
       fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
       scriptSrc: ["'self'", "https://www.googletagmanager.com"],
       connectSrc: ["'self'", "https://www.google-analytics.com", "https://analytics.google.com"],
+      frameSrc: ["'self'", "https://www.youtube-nocookie.com", "https://www.youtube.com"],
       objectSrc: ["'none'"],
       frameAncestors: ["'none'"]
     }
