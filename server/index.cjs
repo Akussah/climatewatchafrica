@@ -14,16 +14,17 @@ const { provisionAdmin: provisionInitialAdmin } = require("./admin-provisioning.
 const { fetchArticleImage, importNewsItems, parseNewsFeed } = require("./news-feed.cjs");
 
 const ROOT = path.resolve(__dirname, "..");
-const PERSISTENT_DATA_DIR = process.env.PERSISTENT_DATA_DIR
-  ? path.resolve(process.env.PERSISTENT_DATA_DIR)
-  : "";
-const DB_DIR = PERSISTENT_DATA_DIR ? path.join(PERSISTENT_DATA_DIR, "data") : path.join(ROOT, "data");
-const UPLOAD_DIR = PERSISTENT_DATA_DIR ? path.join(PERSISTENT_DATA_DIR, "uploads") : path.join(ROOT, "public", "uploads");
 try {
   process.loadEnvFile(path.join(ROOT, ".env"));
 } catch (error) {
   if (error.code !== "ENOENT") throw error;
 }
+const PERSISTENT_DATA_DIR = process.env.PERSISTENT_DATA_DIR
+  ? path.resolve(process.env.PERSISTENT_DATA_DIR)
+  : "";
+const DB_DIR = PERSISTENT_DATA_DIR ? path.join(PERSISTENT_DATA_DIR, "data") : path.join(ROOT, "data");
+const UPLOAD_DIR = PERSISTENT_DATA_DIR ? path.join(PERSISTENT_DATA_DIR, "uploads") : path.join(ROOT, "public", "uploads");
+const publicAppUrl = process.env.PUBLIC_APP_URL || process.env.RENDER_EXTERNAL_URL || "";
 fs.mkdirSync(DB_DIR, { recursive: true });
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
@@ -200,7 +201,7 @@ function verifyOrigin(req, res, next) {
   const origin = req.get("origin");
   if (!origin) return next();
   const allowed = new Set([
-    process.env.PUBLIC_APP_URL,
+    publicAppUrl,
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "http://localhost:3001",
@@ -216,10 +217,10 @@ app.use(["/api/admin", "/api/auth"], (_req, res, next) => {
 });
 
 app.get("/robots.txt", (_req, res) => {
-  res.type("text/plain").send(robotsTxt(process.env.PUBLIC_APP_URL));
+  res.type("text/plain").send(robotsTxt(publicAppUrl));
 });
 app.get("/sitemap.xml", (_req, res) => {
-  const origin = normalizePublicOrigin(process.env.PUBLIC_APP_URL);
+  const origin = normalizePublicOrigin(publicAppUrl);
   if (!origin) return res.status(404).type("text/plain").send("A public HTTPS origin is not configured.");
   const content = db.prepare("SELECT type, slug, updated_at FROM content_items WHERE published = 1").all();
   res.type("application/xml").send(sitemapXml(origin, content));

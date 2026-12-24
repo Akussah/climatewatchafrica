@@ -1,0 +1,9 @@
+.git
+.env
+.env.*
+node_modules
+dist
+data
+public/uploads
+render-backend
+render-backend.zip

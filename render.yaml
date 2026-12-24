@@ -1,10 +1,11 @@
 services:
   - type: web
-    name: climate-watch-api
-    runtime: node
+    name: climate-watch-africa
+    runtime: docker
     plan: starter
-    buildCommand: npm ci
-    startCommand: npm start
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
     disk:
       name: climate-watch-data
       mountPath: /var/data
@@ -14,8 +15,6 @@ services:
         value: production
       - key: PERSISTENT_DATA_DIR
         value: /var/data
-      - key: PUBLIC_APP_URL
-        value: https://climatewatchafrica.netlify.app
       - key: SESSION_SECRET
         generateValue: true
       - key: ADMIN_EMAIL
