@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { DatabaseSync } = require("node:sqlite");
-const { extractArticleImage, fetchArticleImage, importNewsItems, parseNewsFeed } = require("../server/news-feed.cjs");
+const { extractArticleImage, fetchArticleImage, fetchNewsFeedPages, importNewsItems, parseNewsFeed } = require("../server/news-feed.cjs");
 
 const feed = `<?xml version="1.0"?>
 <rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>
@@ -43,6 +43,29 @@ test("RSS parser refuses malformed XML and non-article source hosts", () => {
   assert.throws(() => parseNewsFeed("<rss><channel>"), /valid XML/i);
   const hostile = feed.replace("https://example.com/copied-story/", "https://climatewatchonline.com.evil.example/story/");
   assert.equal(parseNewsFeed(hostile).length, 1);
+});
+
+test("RSS sync combines paged stories and stops at an empty page", async () => {
+  const secondPage = feed
+    .replace("Climate & Communities", "A Second Climate Story")
+    .replace(/climate-communities/g, "a-second-climate-story");
+  const pages = [feed, secondPage, "<rss version=\"2.0\"><channel></channel></rss>"];
+  const requestedPages = [];
+  const items = await fetchNewsFeedPages(async (url) => {
+    requestedPages.push(new URL(url).searchParams.get("paged") || "1");
+    return { ok: true, text: async () => pages[requestedPages.length - 1] };
+  });
+
+  assert.deepEqual(requestedPages, ["1", "2", "3"]);
+  assert.equal(items.length, 2);
+  assert.equal(items[1].source_url, "https://climatewatchonline.com/a-second-climate-story/");
+});
+
+test("RSS sync reports a failed feed page", async () => {
+  await assert.rejects(
+    fetchNewsFeedPages(async () => ({ ok: false, status: 503 })),
+    /RSS feed page 1 request failed \(503\)/
+  );
 });
 
 test("article image fallback only accepts Open Graph images from the source site", () => {

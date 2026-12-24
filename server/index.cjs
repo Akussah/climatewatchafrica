@@ -11,7 +11,7 @@ const { validateSubmission } = require("./submissions.cjs");
 const { normalizePublicOrigin, robotsTxt, sitemapXml } = require("./seo.cjs");
 const { passwordHash, verifyPassword } = require("./passwords.cjs");
 const { provisionAdmin: provisionInitialAdmin } = require("./admin-provisioning.cjs");
-const { fetchArticleImage, importNewsItems, parseNewsFeed } = require("./news-feed.cjs");
+const { fetchArticleImage, fetchNewsFeedPages, importNewsItems } = require("./news-feed.cjs");
 const { isRequestOriginAllowed } = require("./origin.cjs");
 
 const ROOT = path.resolve(__dirname, "..");
@@ -521,12 +521,7 @@ async function syncClimateWatchOnlineNews() {
   if (newsSyncRunning) return;
   newsSyncRunning = true;
   try {
-    const response = await fetch("https://climatewatchonline.com/feed/", {
-      headers: { Accept: "application/rss+xml, application/xml, text/xml" },
-      signal: AbortSignal.timeout(15000)
-    });
-    if (!response.ok) throw new Error(`RSS feed request failed (${response.status}).`);
-    const items = parseNewsFeed(await response.text());
+    const items = await fetchNewsFeedPages();
     const hasImage = db.prepare("SELECT image FROM content_items WHERE source_url = ?");
     const imageLookups = items.filter((item) => !item.image_url && !hasImage.get(item.source_url)?.image).slice(0, 5);
     await Promise.all(imageLookups.map(async (item) => {

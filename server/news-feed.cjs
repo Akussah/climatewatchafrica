@@ -3,6 +3,7 @@ const { XMLParser, XMLValidator } = require("fast-xml-parser");
 
 const SOURCE_HOSTS = new Set(["climatewatchonline.com", "www.climatewatchonline.com"]);
 const MAX_FEED_ITEMS = 100;
+const MAX_FEED_PAGES = 3;
 const parser = new XMLParser({
   ignoreAttributes: false,
   trimValues: true,
@@ -158,8 +159,12 @@ function parseNewsFeed(xml) {
   }
 
   const parsed = parser.parse(xml);
-  const entries = parsed?.rss?.channel?.item;
-  if (!Array.isArray(entries)) throw new Error("The Climate Watch Online RSS feed contains no items.");
+  const channel = parsed?.rss?.channel;
+  if (channel === undefined || channel === null || (typeof channel !== "object" && channel !== "")) {
+    throw new Error("The Climate Watch Online RSS feed is not valid RSS.");
+  }
+  const entries = channel?.item;
+  if (!Array.isArray(entries)) return [];
 
   const seen = new Set();
   const items = [];
@@ -191,6 +196,30 @@ function parseNewsFeed(xml) {
       published_at: new Date(timestamp).toISOString()
     });
     if (items.length >= MAX_FEED_ITEMS) break;
+  }
+  return items;
+}
+
+async function fetchNewsFeedPages(fetcher = fetch) {
+  const items = [];
+  const seen = new Set();
+  for (let page = 1; page <= MAX_FEED_PAGES && items.length < MAX_FEED_ITEMS; page += 1) {
+    const url = new URL("https://climatewatchonline.com/feed/");
+    if (page > 1) url.searchParams.set("paged", String(page));
+    const response = await fetcher(url, {
+      headers: { Accept: "application/rss+xml, application/xml, text/xml" },
+      signal: AbortSignal.timeout(15000)
+    });
+    if (!response.ok) throw new Error(`RSS feed page ${page} request failed (${response.status}).`);
+
+    const pageItems = parseNewsFeed(await response.text());
+    if (!pageItems.length) break;
+    for (const item of pageItems) {
+      if (seen.has(item.source_url)) continue;
+      seen.add(item.source_url);
+      items.push(item);
+      if (items.length >= MAX_FEED_ITEMS) break;
+    }
   }
   return items;
 }
@@ -249,4 +278,4 @@ function importNewsItems(database, items, timestamp = () => new Date().toISOStri
   return imported;
 }
 
-module.exports = { extractArticleImage, fetchArticleImage, importNewsItems, parseNewsFeed };
+module.exports = { extractArticleImage, fetchArticleImage, fetchNewsFeedPages, importNewsItems, parseNewsFeed };
