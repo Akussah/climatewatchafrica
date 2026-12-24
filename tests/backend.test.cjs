@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const { requireAdmin } = require("../server/access.cjs");
 const { validateSubmission } = require("../server/submissions.cjs");
 const { normalizePublicOrigin, robotsTxt, sitemapXml } = require("../server/seo.cjs");
+const { isRequestOriginAllowed } = require("../server/origin.cjs");
 
 const validForms = [
   ["contact", { name: "A. Person", email: "person@example.org", subject: "A question", message: "I would like to learn more." }],
@@ -53,6 +54,18 @@ test("administrator middleware rejects editors and allows administrators", () =>
   let adminNextCalled = false;
   requireAdmin({ user: { role: "admin" } }, adminResponse, () => { adminNextCalled = true; });
   assert.equal(adminNextCalled, true);
+});
+
+test("request origin policy allows the public and Render service origins only", () => {
+  const origins = {
+    publicAppUrl: "https://climatewatchafrica.org",
+    renderExternalUrl: "https://climatewatchafrica.onrender.com"
+  };
+  assert.equal(isRequestOriginAllowed("https://climatewatchafrica.org", origins), true);
+  assert.equal(isRequestOriginAllowed("https://climatewatchafrica.onrender.com", origins), true);
+  assert.equal(isRequestOriginAllowed("http://localhost:5173", origins), true);
+  assert.equal(isRequestOriginAllowed("https://untrusted.example", origins), false);
+  assert.equal(isRequestOriginAllowed(undefined, origins), true);
 });
 
 test("SEO origins require a clean HTTPS origin and sitemap includes published content routes", () => {

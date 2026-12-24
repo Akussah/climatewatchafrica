@@ -12,6 +12,7 @@ const { normalizePublicOrigin, robotsTxt, sitemapXml } = require("./seo.cjs");
 const { passwordHash, verifyPassword } = require("./passwords.cjs");
 const { provisionAdmin: provisionInitialAdmin } = require("./admin-provisioning.cjs");
 const { fetchArticleImage, importNewsItems, parseNewsFeed } = require("./news-feed.cjs");
+const { isRequestOriginAllowed } = require("./origin.cjs");
 
 const ROOT = path.resolve(__dirname, "..");
 try {
@@ -199,15 +200,10 @@ function isRecord(value) {
 }
 function verifyOrigin(req, res, next) {
   const origin = req.get("origin");
-  if (!origin) return next();
-  const allowed = new Set([
+  if (!isRequestOriginAllowed(origin, {
     publicAppUrl,
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-    "http://localhost:3001",
-    "http://127.0.0.1:3001"
-  ].filter(Boolean));
-  if (!allowed.has(origin)) return res.status(403).json({ error: "This request origin is not allowed." });
+    renderExternalUrl: process.env.RENDER_EXTERNAL_URL
+  })) return res.status(403).json({ error: "This request origin is not allowed." });
   next();
 }
 app.use("/api", verifyOrigin);
