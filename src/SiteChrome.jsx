@@ -28,7 +28,7 @@ const platformUrl = (value) => {
 function Logo({ onNavigate }) {
   return (
     <Link className="brand-lockup" to="/" aria-label={`${SITE_NAME} home`} onClick={onNavigate}>
-      <span className="brand-mark"><Leaf size={22} strokeWidth={2.2} /></span>
+      <img className="brand-logo" src="/climatewatch-africa.jpg" alt="Climate Watch Africa logo" />
       <span className="brand-name">{SITE_NAME}<small>{SITE_TAGLINE}</small></span>
     </Link>
   );

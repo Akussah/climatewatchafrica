@@ -611,7 +611,7 @@ export default function AdminApp() {
   return (
     <div className="admin-shell">
       <aside className="admin-sidebar">
-        <Link className="admin-brand" to="/"><img className="brand-logo" src="/climatewatch-africa.jpg" alt="" /><span>{SITE_NAME}<small>ADMIN CONSOLE</small></span></Link>
+        <Link className="admin-brand" to="/"><img className="brand-logo" src="/climatewatch-africa.jpg" alt="Climate Watch Africa logo" /><span>{SITE_NAME}<small>ADMIN CONSOLE</small></span></Link>
         <div className="admin-sidebar-label">WORKSPACE</div>
         <nav className="admin-side-nav" aria-label="Admin sections">{sections.map(([key, Icon, label]) => <button key={key} className={section === key ? "admin-nav-active" : ""} onClick={() => { setSection(key); navigate("/admin/dashboard", { replace: true }); }}><Icon size={17} />{label}{key === "submissions" && counts.newSubmissions > 0 && <span className="nav-count">{counts.newSubmissions}</span>}</button>)}</nav>
         <div className="admin-sidebar-bottom"><Link to="/" className="admin-public-link"><ArrowLeft size={15} /> View public website</Link><div className="admin-user"><span className="user-avatar">{user.email.slice(0, 1).toUpperCase()}</span><div><strong>{user.email}</strong><small>{user.role}</small></div><button onClick={logout} title="Sign out" aria-label="Sign out"><LogOut size={16} /></button></div></div>
