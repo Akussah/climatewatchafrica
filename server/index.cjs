@@ -517,20 +517,29 @@ const host = production ? "0.0.0.0" : (process.env.HOST || "127.0.0.1");
 app.listen(port, host, () => console.log(`Climate Watch Africa API listening on http://${host}:${port}`));
 
 let newsSyncRunning = false;
+const MAX_IMAGE_LOOKUPS_PER_SYNC = 10;
+const IMAGE_LOOKUP_BATCH_SIZE = 5;
 async function syncClimateWatchOnlineNews() {
   if (newsSyncRunning) return;
   newsSyncRunning = true;
   try {
     const items = await fetchNewsFeedPages();
     const hasImage = db.prepare("SELECT image FROM content_items WHERE source_url = ?");
-    const imageLookups = items.filter((item) => !item.image_url && !hasImage.get(item.source_url)?.image).slice(0, 10);
-    await Promise.all(imageLookups.map(async (item) => {
-      try {
-        item.image_url = await fetchArticleImage(item.source_url);
-      } catch (error) {
-        console.error(`Climate Watch Online image lookup failed for ${item.slug}:`, error.message);
+    const imageLookups = items.filter((item) => !item.image_url && !hasImage.get(item.source_url)?.image).slice(0, MAX_IMAGE_LOOKUPS_PER_SYNC);
+    for (let offset = 0; offset < imageLookups.length; offset += IMAGE_LOOKUP_BATCH_SIZE) {
+      const batch = imageLookups.slice(offset, offset + IMAGE_LOOKUP_BATCH_SIZE);
+      await Promise.all(batch.map(async (item) => {
+        try {
+          item.image_url = await fetchArticleImage(item.source_url);
+          if (!item.image_url) console.error(`Climate Watch Online image lookup returned no image for ${item.slug}.`);
+        } catch (error) {
+          console.error(`Climate Watch Online image lookup failed for ${item.slug}:`, error.message);
+        }
+      }));
+      if (offset + IMAGE_LOOKUP_BATCH_SIZE < imageLookups.length) {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
       }
-    }));
+    }
     const imported = importNewsItems(db, items);
     if (imported) console.log(`Imported ${imported} new Climate Watch Online headline(s).`);
   } catch (error) {
