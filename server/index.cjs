@@ -523,7 +523,7 @@ async function syncClimateWatchOnlineNews() {
   try {
     const items = await fetchNewsFeedPages();
     const hasImage = db.prepare("SELECT image FROM content_items WHERE source_url = ?");
-    const imageLookups = items.filter((item) => !item.image_url && !hasImage.get(item.source_url)?.image).slice(0, 5);
+    const imageLookups = items.filter((item) => !item.image_url && !hasImage.get(item.source_url)?.image).slice(0, 10);
     await Promise.all(imageLookups.map(async (item) => {
       try {
         item.image_url = await fetchArticleImage(item.source_url);
