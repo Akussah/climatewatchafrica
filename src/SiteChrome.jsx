@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, Heart, Leaf, Menu, X,
@@ -58,7 +58,7 @@ function MegaPanel({ name, close, panelRef }) {
   const menu = dropdowns[name];
   if (!menu) return null;
   const items = menu.items.map((item, index) => {
-    const Icon = name === "programs" ? iconMap[item[3]] : name === "involved" ? involvedIcons[index] : name === "projects" ? projectIcons[index] : aboutIcons[index];
+    const Icon = name === "programs" ? iconMap[item[3]] || BookOpen : name === "involved" ? involvedIcons[index] || BookOpen : name === "projects" ? projectIcons[index] || BookOpen : aboutIcons[index] || BookOpen;
     return (
       <Link className={name === "programs" ? "mega-program" : "mega-link"} key={item[2]} to={item[2]} onClick={close}>
         {name === "programs" && <span className="mega-icon"><Icon size={18} /></span>}
@@ -213,7 +213,7 @@ export function Header({ settings }) {
     <>
       <div className="announcement">
         <div className="site-container announcement-inner">
-          <span className="announcement-message"><Leaf size={15} fill="currentColor" /> Youth Today. Greener Tomorrow.</span>
+          <span className="announcement-message"><Leaf size={15} fill="currentColor" /> Informing. Engaging. Inspiring Action.</span>
           <div className="announcement-right"><SocialLinks settings={settings} /><Link to="/get-involved" className="community-link">Join Our Community <ArrowUpRight size={13} /></Link></div>
         </div>
       </div>
@@ -286,11 +286,12 @@ export function Footer({ settings }) {
       <div className="footer-main site-container">
         <div className="footer-about">
           <Logo />
-          <p>We inspire, empower and mobilise young people to take action on climate change for a sustainable and resilient future.</p>
+          <p>Climate Watch Africa is an African climate media and public-engagement organisation advancing climate awareness, environmental accountability and sustainable development.</p>
           <SocialLinks settings={settings} />
         </div>
-        <div className="footer-column"><h3>Explore</h3><Link to="/about">About us</Link><Link to="/mission">Our mission</Link><Link to="/programs">Programs</Link><Link to="/projects">Projects &amp; impact</Link><Link to="/news">News &amp; blog</Link></div>
-        <div className="footer-column"><h3>Get involved</h3><Link to="/volunteer">Volunteer</Link><Link to="/membership">Become a member</Link><Link to="/partnerships">Partner with us</Link><Link to="/donations">Donate</Link><Link to="/events">Events</Link></div>
+        <div className="footer-column"><h3>Explore</h3><Link to="/about">About us</Link><Link to="/work">Our work</Link><Link to="/programs">Proposed programmes</Link><Link to="/research">Research &amp; policy</Link><Link to="/resources">Resources</Link></div>
+        <div className="footer-column"><h3>Newsroom</h3><Link to="/news">Latest stories</Link><Link to="/news?type=press">Press releases</Link><Link to="/research#publications">Reports &amp; publications</Link><Link to="/events">Events &amp; dialogue</Link><Link to="/live">Watch live</Link></div>
+        <div className="footer-column"><h3>Get involved</h3><Link to="/volunteer">Volunteer</Link><Link to="/partnerships">Partner with us</Link><Link to="/donations">Support our work</Link><Link to="/contact">Contact us</Link></div>
         <div className="footer-column footer-contact"><h3>Say hello</h3>
           {contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : <span>We'd love to hear from you.</span>}
           {contact.phone && <a href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`}>{contact.phone}</a>}
@@ -301,7 +302,7 @@ export function Footer({ settings }) {
       </div>
       <div className="footer-bottom">
         <div className="site-container footer-bottom-inner">
-          <span>© {new Date().getFullYear()} Climate Watch. Youth Today. Greener Tomorrow.</span>
+          <span>© {new Date().getFullYear()} Climate Watch Africa. Informing. Engaging. Inspiring Action.</span>
           <div><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms &amp; Conditions</Link>{analyticsConfigured && <button type="button" className="footer-preferences" onClick={() => window.dispatchEvent(new Event("climate-watch:analytics-preferences"))}>Cookie preferences</button>}<Link to="/admin">Admin</Link></div>
         </div>
       </div>
@@ -311,6 +312,8 @@ export function Footer({ settings }) {
 
 export function NewsletterForm() {
   const [state, setState] = useState({ busy: false, message: "", error: false });
+  const inputId = useId();
+  const nameId = `${inputId}-name`;
   async function submit(event) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -325,16 +328,20 @@ export function NewsletterForm() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Subscription could not be saved.");
       form.reset();
-      setState({ busy: false, message: "Thanks — you're on the list.", error: false });
+      setState({ busy: false, message: "Thanks — your request has been received.", error: false });
     } catch (error) {
       setState({ busy: false, message: error.message || "Please try again.", error: true });
     }
   }
   return (
     <form className="newsletter-form" onSubmit={submit}>
-      <label htmlFor="newsletter-email">Stay in the loop</label>
-      <div><input id="newsletter-email" name="email" type="email" placeholder="Your email address" required maxLength={254} /><button type="submit" disabled={state.busy} aria-label="Subscribe to updates"><ArrowRight size={16} /></button></div>
+      <label htmlFor={nameId}>Name</label>
+      <input id={nameId} name="name" type="text" placeholder="Your name" required maxLength={120} autoComplete="name" />
+      <label htmlFor={inputId}>Email address</label>
+      <div><input id={inputId} name="email" type="email" placeholder="Your email address" required maxLength={254} autoComplete="email" /><button type="submit" disabled={state.busy} aria-label="Subscribe to updates"><ArrowRight size={16} /></button></div>
       <label className="newsletter-consent"><input name="consent" type="checkbox" value="yes" required /> I agree to receive Climate Watch updates.</label>
+      <p className="newsletter-disclosure">Your details are stored as a request. Automated email updates are not currently configured.</p>
+      <p className="newsletter-preferences"><Link to="/privacy">Privacy notice</Link><Link to="/contact?subject=newsletter-unsubscribe">Withdraw consent</Link></p>
       {state.message && <span className={state.error ? "form-note form-note-error" : "form-note"} role="status">{state.message}</span>}
     </form>
   );

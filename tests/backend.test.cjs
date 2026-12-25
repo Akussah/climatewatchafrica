@@ -35,6 +35,8 @@ test("choice fields and affirmative newsletter consent are checked server-side",
   assert.match(validateSubmission("volunteer", { ...validForms[1][1], availability: "whenever" }).error, /valid availability/i);
   assert.match(validateSubmission("newsletter", { email: "person@example.org", consent: "no" }).error, /confirm/i);
   assert.match(validateSubmission("newsletter", { email: "person@example.org", consent: "" }).error, /required/i);
+  assert.equal(validateSubmission("newsletter", { name: "A. Person", email: "person@example.org", consent: "yes" }).payload.name, "A. Person");
+  assert.match(validateSubmission("newsletter", { name: "x".repeat(121), email: "person@example.org", consent: "yes" }).error, /120 characters/i);
 });
 
 test("administrator middleware rejects editors and allows administrators", () => {

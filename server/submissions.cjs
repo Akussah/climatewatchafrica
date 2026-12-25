@@ -29,7 +29,7 @@ const schemas = {
   },
   newsletter: {
     required: ["email", "consent"],
-    fields: { email: 254, consent: 3 }
+    fields: { name: 120, email: 254, consent: 3 }
   }
 };
 

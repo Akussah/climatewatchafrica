@@ -85,23 +85,18 @@ db.exec("CREATE UNIQUE INDEX IF NOT EXISTS content_source_url_unique ON content_
 const now = () => new Date().toISOString();
 const defaultSettings = {
   home: {
-    heroEyebrow: "Independent African climate journalism",
-    headline: "Evidence for action.",
-    headlineHighlight: "Africa at the centre.",
-    heroDescription: "Advancing climate accountability, environmental justice and informed public participation through credible journalism, knowledge, training and partnerships.",
-    handwritten: "African voices. Sustainable solutions.",
-    aboutTitle: "Independent journalism for a climate-resilient Africa.",
-    aboutDescription: "Climate Watch Africa is an independent African climate media, journalism, storytelling, research and public engagement organisation.",
+    heroEyebrow: "Informing. Engaging. Inspiring Action.",
+    headline: "Harnessing Communication",
+    headlineHighlight: "to Drive Climate Action",
+    heroDescription: "Climate Watch Africa is an African climate media and public-engagement organisation advancing climate awareness, environmental accountability and sustainable development through credible journalism, research, storytelling, training and partnerships.",
+    handwritten: "Climate Action Now.",
+    aboutTitle: "Credible information. African voices. Public action.",
+    aboutDescription: "We work at the intersection of journalism, research, communication and public engagement to make climate issues more accessible, amplify overlooked voices and strengthen accountability.",
     heroImage: ""
   },
   contact: { email: "", phone: "", location: "" },
   socials: { facebook: "", x: "", youtube: "", linkedin: "", instagram: "" },
-  impacts: [
-    { value: 10000, suffix: "+", label: "Youth reached", confirmed: false },
-    { value: 1000000, suffix: "+", label: "Trees for tomorrow", confirmed: false },
-    { value: 50, suffix: "+", label: "Climate projects", confirmed: false },
-    { value: 100, suffix: "+", label: "Active volunteers", confirmed: false }
-  ]
+  impacts: []
 };
 const initialPrograms = [
   ["Climate Media", "Independent news, investigative journalism, features, editorials and multimedia storytelling.", "climate-media", "https://images.unsplash.com/photo-1495020689067-958852a7765e?auto=format&fit=crop&w=1000&q=82"],
@@ -115,6 +110,39 @@ const initialPrograms = [
 ];
 const insertSetting = db.prepare("INSERT OR IGNORE INTO site_settings (key, value) VALUES (?, ?)");
 for (const [key, value] of Object.entries(defaultSettings)) insertSetting.run(key, JSON.stringify(value));
+const legacyHome = {
+  heroEyebrow: "Independent African climate journalism",
+  headline: "Evidence for action.",
+  headlineHighlight: "Africa at the centre.",
+  heroDescription: "Advancing climate accountability, environmental justice and informed public participation through credible journalism, knowledge, training and partnerships.",
+  handwritten: "African voices. Sustainable solutions.",
+  aboutTitle: "Independent journalism for a climate-resilient Africa.",
+  aboutDescription: "Climate Watch Africa is an independent African climate media, journalism, storytelling, research and public engagement organisation.",
+  heroImage: ""
+};
+const savedHome = db.prepare("SELECT value FROM site_settings WHERE key = 'home'").get();
+if (savedHome) {
+  const currentHome = JSON.parse(savedHome.value);
+  let migrated = false;
+  for (const [key, previousValue] of Object.entries(legacyHome)) {
+    if (currentHome[key] !== previousValue) continue;
+    currentHome[key] = defaultSettings.home[key];
+    migrated = true;
+  }
+  if (migrated) db.prepare("UPDATE site_settings SET value = ? WHERE key = 'home'").run(JSON.stringify(currentHome));
+}
+const savedImpacts = db.prepare("SELECT value FROM site_settings WHERE key = 'impacts'").get();
+if (savedImpacts) {
+  const previousTargets = [
+    { value: 10000, suffix: "+", label: "Youth reached", confirmed: false },
+    { value: 1000000, suffix: "+", label: "Trees for tomorrow", confirmed: false },
+    { value: 50, suffix: "+", label: "Climate projects", confirmed: false },
+    { value: 100, suffix: "+", label: "Active volunteers", confirmed: false }
+  ];
+  if (JSON.stringify(JSON.parse(savedImpacts.value)) === JSON.stringify(previousTargets)) {
+    db.prepare("UPDATE site_settings SET value = '[]' WHERE key = 'impacts'").run();
+  }
+}
 const addProgram = db.prepare(`INSERT OR IGNORE INTO content_items
   (id, type, title, slug, excerpt, body, image, published, created_at, updated_at)
   VALUES (?, 'program', ?, ?, ?, ?, ?, 1, ?, ?)`);

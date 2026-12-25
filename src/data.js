@@ -1,5 +1,5 @@
 export const SITE_NAME = "Climate Watch Africa";
-export const SITE_TAGLINE = "Youth-Led Climate Organisation";
+export const SITE_TAGLINE = "Informing. Engaging. Inspiring Action.";
 export const YOUTUBE_CHANNEL_ID = "UCv483oev4TfoAy0IrblkEbg";
 export const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@CLIMATEWATCHAFRICA";
 export const YOUTUBE_LIVE_EMBED_URL = `https://www.youtube-nocookie.com/embed/live_stream?channel=${YOUTUBE_CHANNEL_ID}&rel=0`;
@@ -7,91 +7,102 @@ export const YOUTUBE_LIVE_EMBED_URL = `https://www.youtube-nocookie.com/embed/li
 export const navigation = [
   { label: "Home", to: "/", key: "home" },
   { label: "About Us", to: "/about", key: "about" },
-  { label: "Our Mission", to: "/mission", key: "mission" },
-  { label: "Programs", to: "/programs", key: "programs" },
-  { label: "Projects & Impact", to: "/projects", key: "projects" },
-  { label: "News & Blog", to: "/news", key: "news" },
-  { label: "Watch Live", to: "/live", key: "live" },
-  { label: "Get Involved", to: "/get-involved", key: "involved" },
-  { label: "Contact", to: "/contact", key: "contact" }
+  { label: "Our Work", to: "/work", key: "work" },
+  { label: "Programmes", to: "/programs", key: "programs" },
+  { label: "Newsroom", to: "/news", key: "news" },
+  { label: "Research & Policy", to: "/research", key: "knowledge" },
+  { label: "Get Involved", to: "/get-involved", key: "involved" }
 ];
 
 export const dropdowns = {
   about: {
-    title: "Get to know Climate Watch Africa",
-    intro: "Meet the people and principles behind independent African climate communication.",
-    image: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=720&q=82",
-    imageAlt: "Young people coming together outdoors",
+    title: "About Climate Watch Africa",
+    intro: "Our purpose, values and approach to public-interest climate communication.",
+    image: "/cwa-media/IMG_0383.jpg",
+    imageAlt: "Climate Watch Africa representatives at a partnership discussion",
     items: [
-      ["Who We Are", "An independent African climate media organisation.", "/about#who-we-are"],
-      ["Our Vision & Mission", "The future we are working towards.", "/about#vision"],
-      ["Our History", "How the Climate Watch Africa journey began.", "/about#history"],
-      ["Our Team", "The people putting purpose into action.", "/about#team"],
-      ["Board & Leadership", "Guidance, accountability and shared leadership.", "/about#leadership"],
-      ["Partners & Supporters", "Working together for lasting change.", "/about#partners"]
+      ["Who We Are", "Our institutional description and purpose.", "/about#who-we-are"],
+      ["Our Mission & Vision", "The future we are working towards.", "/about#vision"],
+      ["Our Values", "Principles that guide our work.", "/about#values"],
+      ["Our Approach", "Evidence, African perspectives and participation.", "/about#approach"],
+      ["Our Story", "Founding history and milestones will be added when verified.", "/about#history"],
+      ["Leadership & Governance", "Details will be published when approved.", "/about#leadership"]
+    ]
+  },
+  work: {
+    title: "Six connected areas of work",
+    intro: "Journalism, research, learning and public engagement work together to strengthen climate action.",
+    items: [
+      ["Climate Journalism", "Reporting, investigations, features and storytelling.", "/work/journalism"],
+      ["Training & Capacity", "Climate communication and media development.", "/work/capacity"],
+      ["Dialogue & Policy", "Constructive engagement on climate priorities.", "/work/dialogue"],
+      ["Research & Accountability", "Evidence and public-interest analysis.", "/work/research"],
+      ["Community & Inclusion", "African voices, youth and community participation.", "/work/inclusion"],
+      ["Partnerships & Sustainability", "Collaboration and institutional development.", "/work/partnerships"]
     ]
   },
   programs: {
-    title: "Programs for a living planet",
-    intro: "Evidence, journalism, training and public engagement — shaped for Africa.",
+    title: "Proposed programmes",
+    intro: "These initiatives are under development. Activities and availability will be confirmed before launch.",
     items: [
-      ["Climate Media", "Independent news, investigations and climate storytelling.", "/programs/climate-media", "megaphone"],
-      ["Climate Academy", "Training, mentoring and fellowships for communicators.", "/programs/climate-academy", "users"],
-      ["Environmental Education", "Make climate knowledge practical and accessible.", "/programs#environmental-education", "leaf"],
-      ["Climate Advocacy", "Bring youth voices into climate conversations.", "/programs#climate-advocacy", "megaphone"],
-      ["Tree Planting & Restoration", "Care for green spaces and local ecosystems.", "/programs#tree-planting-restoration", "tree"],
-      ["Youth Empowerment", "Grow the skills and confidence to lead.", "/programs#youth-empowerment", "users"],
-      ["Community Sustainability", "Build resilience through locally led action.", "/programs#community-sustainability", "house"],
-      ["Green Innovation", "Turn sustainable ideas into everyday solutions.", "/programs#green-innovation", "lightbulb"]
+      ["Climate Accountability Watch", "Proposed investigative and accountability journalism initiative.", "/programs#climate-accountability-watch", "megaphone"],
+      ["African Climate Stories", "Proposed community-centred storytelling initiative.", "/programs#african-climate-stories", "leaf"],
+      ["Climate Media Academy", "Proposed training and mentoring initiative.", "/academy", "users"],
+      ["Climate Watch Dialogue", "Proposed climate dialogue initiative.", "/programs#climate-watch-dialogue", "users"],
+      ["Climate Watch Research and Policy", "Proposed research and policy initiative.", "/research", "lightbulb"],
+      ["Climate Watch Community Voices", "Proposed community participation initiative.", "/programs#community-voices", "house"],
+      ["Green Futures Africa", "Proposed initiative; scope and status to be confirmed.", "/programs#green-futures-africa", "leaf"],
+      ["Climate Stories to Policy", "Proposed initiative connecting climate storytelling and policy engagement.", "/programs#climate-stories-to-policy", "lightbulb"]
     ]
   },
-  projects: {
-    title: "Action that grows from the ground up",
-    intro: "Explore the work, learning and stories that move climate action forward.",
+  news: {
+    title: "Climate and environment through our lens",
+    intro: "Read the latest reporting and visit the original source for Climate Watch Online stories.",
     items: [
-      ["Ongoing Projects", "Discover initiatives currently taking shape.", "/projects#ongoing"],
-      ["Completed Projects", "Look back at activities and outcomes.", "/projects#completed"],
-      ["Project Locations", "See where community action is happening.", "/projects#locations"],
-      ["Our Impact", "Progress, learning and impact reporting.", "/projects#impact"],
-      ["Success Stories", "The people and ideas behind change.", "/projects#stories"],
-      ["Reports & Publications", "Read our learning and publications.", "/projects#publications"]
+      ["Latest Stories", "The newest climate and environment reporting.", "/news"],
+      ["Investigations", "Public-interest accountability journalism.", "/news?topic=investigations"],
+      ["Features & Interviews", "People-centred reporting and perspectives.", "/news?topic=features"],
+      ["Editorials & Explainers", "Analysis and context for climate issues.", "/news?topic=analysis"],
+      ["Press Releases", "Statements and organisational updates.", "/news?type=press"],
+      ["Multimedia", "Video and visual storytelling.", "/live"]
     ],
     feature: {
-      eyebrow: "A featured area of work",
-      title: "Community-led climate resilience",
-      text: "Local knowledge and youth leadership belong at the heart of climate solutions.",
-      image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=82",
-      to: "/projects#ongoing"
+      eyebrow: "Independent source",
+      title: "Climate Watch Online",
+      text: "Open the original publisher for full reports and source context.",
+      image: "/cwa-media/IMG_0423.jpg",
+      to: "/news"
     }
   },
-  news: {
-    title: "Stories, ideas and updates",
-    intro: "Follow climate action, community voices and upcoming opportunities.",
+  knowledge: {
+    title: "Research, learning and resources",
+    intro: "Find research and policy materials, learning opportunities and resources as they become available.",
     items: [
-      ["Latest News", "Updates from Climate Watch Africa.", "/news"],
-      ["Blog Articles", "Ideas and perspectives on climate action.", "/news?type=blog"],
-      ["Press Releases", "Statements and organisational updates.", "/news?type=press"],
-      ["Events & Activities", "Join a workshop, gathering or campaign.", "/events"],
-      ["Media Gallery", "Explore imagery and media highlights.", "/projects#gallery"],
-      ["Publications", "Guides, reports and learning resources.", "/projects#publications"]
+      ["Research & Policy", "Reports, policy briefs and analysis.", "/research"],
+      ["Climate Finance & Accountability", "Evidence and analysis on climate finance and environmental accountability.", "/research#climate-finance"],
+      ["Climate Media Academy", "Proposed training and mentorship initiative.", "/academy"],
+      ["Resources", "Institutional and climate information resources.", "/resources"],
+      ["Reports & Publications", "Published materials from Climate Watch Africa.", "/research#publications"],
+      ["Watch Live", "Climate conversations and broadcasts.", "/live"]
     ]
   },
   involved: {
-    title: "There is a place for you in climate action",
-    intro: "Bring your time, skills, ideas or support to a community building a greener future.",
+    title: "Be part of the climate conversation",
+    intro: "Connect with Climate Watch Africa about events, partnership, participation or a story.",
     items: [
-      ["Become a Volunteer", "Share your energy and make a difference.", "/volunteer"],
-      ["Become a Member", "Join a growing youth climate community.", "/membership"],
-      ["Partner With Us", "Build a collaboration with shared purpose.", "/partnerships"],
-      ["Support Our Campaigns", "Help amplify credible African climate reporting.", "/get-involved#campaigns"],
-      ["Donate", "Ask about supporting our work.", "/donations"],
-      ["Start an Initiative", "Bring a climate idea to your community.", "/get-involved#start-initiative"]
+      ["Events & Dialogue", "Upcoming activities and published event reports.", "/events"],
+      ["Partnerships", "Explore opportunities for collaboration.", "/partnerships"],
+      ["Editorial & Story Enquiries", "Contact the organisation about journalism.", "/contact?subject=editorial"],
+      ["Training Enquiries", "Ask about training and learning opportunities.", "/contact?subject=training"],
+      ["Volunteer & Contribute", "Share your skills and interests.", "/volunteer"],
+      ["Support Our Work", "Ask about approved ways to contribute.", "/donations"],
+      ["Contact Us", "General and institutional enquiries.", "/contact"]
     ],
     feature: {
       eyebrow: "Make a difference",
       title: "Your next step starts here.",
       text: "Volunteer, collaborate or help make community climate action possible.",
-      image: "https://images.unsplash.com/photo-1531206715517-5c0ba140b2b8?auto=format&fit=crop&w=900&q=82",
+      image: "/cwa-media/IMG_0360.jpg",
       to: "/volunteer"
     }
   }
@@ -152,13 +163,13 @@ export const pageContent = {
   about: {
     title: "Credible information. African voices. Public action.",
     subtitle: "About Climate Watch Africa",
-    summary: "Climate Watch Africa is an independent African climate media, journalism, storytelling, research and public engagement organisation.",
-    image: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1400&q=85"
+    summary: "Climate Watch Africa is an independent African climate media, journalism, research and public-engagement organisation committed to advancing climate awareness, environmental accountability, climate justice and sustainable development.",
+    image: "/cwa-media/IMG_0383.jpg"
   },
   mission: {
-    title: "A just, informed and climate-resilient Africa.",
+    title: "A just, sustainable and climate-resilient Africa.",
     subtitle: "Our mission",
-    summary: "We advance climate awareness, environmental accountability and public participation across Africa through independent journalism, research, storytelling and strategic partnerships.",
-    image: "https://images.unsplash.com/photo-1531206715517-5c0ba140b2b8?auto=format&fit=crop&w=1400&q=85"
+    summary: "To advance climate awareness, environmental accountability and public participation across Africa through independent journalism, research, storytelling, media capacity development, strategic communication, community engagement and partnerships.",
+    image: "/cwa-media/IMG_0423.jpg"
   }
 };

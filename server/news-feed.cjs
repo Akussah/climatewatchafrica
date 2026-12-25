@@ -128,24 +128,31 @@ async function fetchArticleImage(sourceUrl) {
       continue;
     }
     if (!response.ok || !isSourceArticleUrl(response.url)) return "";
-    const contentLength = Number(response.headers.get("content-length"));
-    if (Number.isFinite(contentLength) && contentLength > maxBytes) return "";
-
     const reader = response.body?.getReader();
     if (!reader) return "";
-    const chunks = [];
+    const decoder = new TextDecoder();
+    let html = "";
     let size = 0;
     while (true) {
       const { done, value } = await reader.read();
-      if (done) break;
-      size += value.byteLength;
-      if (size > maxBytes) {
+      if (done) {
+        html += decoder.decode();
+        return extractArticleImage(html);
+      }
+      const remaining = maxBytes - size;
+      const chunk = value.byteLength > remaining ? value.subarray(0, remaining) : value;
+      size += chunk.byteLength;
+      html += decoder.decode(chunk, { stream: true });
+      const headEnd = /<\/head\s*>/i.exec(html);
+      if (headEnd) {
+        await reader.cancel();
+        return extractArticleImage(html.slice(0, headEnd.index + headEnd[0].length));
+      }
+      if (size >= maxBytes) {
         await reader.cancel();
         return "";
       }
-      chunks.push(Buffer.from(value));
     }
-    return extractArticleImage(Buffer.concat(chunks).toString("utf8"));
   }
   return "";
 }

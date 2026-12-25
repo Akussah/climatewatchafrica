@@ -5,8 +5,8 @@ import {
   Leaf, MapPin, Megaphone, MoveUpRight, Sprout, TreePine, Users, HandHeart,
   BookOpen, Lightbulb, ShieldCheck, Globe2, MessageCircle, Target, Recycle, Youtube
 } from "lucide-react";
-import { SiteLayout } from "./SiteChrome.jsx";
-import { pageContent, programDetails, SITE_NAME, YOUTUBE_CHANNEL_URL, YOUTUBE_LIVE_EMBED_URL } from "./data.js";
+import { NewsletterForm, SiteLayout } from "./SiteChrome.jsx";
+import { pageContent, SITE_NAME, YOUTUBE_CHANNEL_URL, YOUTUBE_LIVE_EMBED_URL } from "./data.js";
 import { Analytics, AnalyticsConsent } from "./Analytics.jsx";
 
 const AdminApp = lazy(() => import("./Admin.jsx"));
@@ -20,19 +20,65 @@ const image = {
   community: "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=900&q=82",
   landscape: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1400&q=85"
 };
-const iconBySlug = {
-  "environmental-education": BookOpen,
-  "climate-advocacy": Megaphone,
-  "tree-planting-restoration": TreePine,
-  "youth-empowerment": Users,
-  "community-sustainability": Recycle,
-  "green-innovation": Lightbulb
-};
-const impactDefaults = [
-  { value: 10000, suffix: "+", label: "Youth reached", confirmed: false },
-  { value: 1000000, suffix: "+", label: "Trees for tomorrow", confirmed: false },
-  { value: 50, suffix: "+", label: "Climate projects", confirmed: false },
-  { value: 100, suffix: "+", label: "Active volunteers", confirmed: false }
+const workAreas = [
+  {
+    id: "journalism",
+    icon: BookOpen,
+    image: "/cwa-media/IMG_0360.jpg",
+    title: "Climate Journalism and Media Development",
+    summary: "Credible reporting that makes climate issues accessible, investigates environmental challenges and highlights solutions.",
+    details: ["Climate and environmental reporting", "Investigations, features and explainers", "Multimedia storytelling and media collaboration"]
+  },
+  {
+    id: "capacity",
+    icon: Users,
+    image: "/cwa-media/IMG_0361.jpg",
+    title: "Education, Training and Capacity Development",
+    summary: "Knowledge and communication skills for journalists, young people and other climate stakeholders.",
+    details: ["Climate reporting workshops", "Mentorship and professional development", "Training resources and learning opportunities"]
+  },
+  {
+    id: "dialogue",
+    icon: MessageCircle,
+    image: "/cwa-media/IMG_0383.jpg",
+    title: "Climate Dialogue and Policy Engagement",
+    summary: "Constructive conversations that connect communities, policymakers, researchers and civil society.",
+    details: ["Policy dialogues and roundtables", "Public forums and community consultations", "Youth engagement and policy communication"]
+  },
+  {
+    id: "research",
+    icon: ShieldCheck,
+    image: "/cwa-media/IMG_0395.jpg",
+    title: "Research, Knowledge and Accountability",
+    summary: "Evidence-based analysis and public-interest reporting on climate and environmental governance.",
+    details: ["Research and analysis", "Climate finance and accountability", "Knowledge products for informed decisions"]
+  },
+  {
+    id: "inclusion",
+    icon: Globe2,
+    image: "/cwa-media/IMG_0423.jpg",
+    title: "Youth, Community and Inclusive Climate Action",
+    summary: "African perspectives and the experiences of communities, young people and underrepresented groups.",
+    details: ["Community storytelling and local knowledge", "Youth and gender inclusion", "Public participation in climate conversations"]
+  },
+  {
+    id: "partnerships",
+    icon: HandHeart,
+    image: "/cwa-media/IMG_0424.jpg",
+    title: "Institutional Development and Partnerships",
+    summary: "Strategic relationships and sustainable ways to strengthen climate communication and action.",
+    details: ["Media and research partnerships", "Organisational development", "Collaboration with communities and institutions"]
+  }
+];
+const proposedProgrammes = [
+  ["climate-accountability-watch", "Climate Accountability Watch", Megaphone, "Investigative and accountability journalism on climate governance, environmental protection, climate finance, pollution and the energy transition.", "/cwa-media/IMG_0362.jpg"],
+  ["african-climate-stories", "African Climate Stories", BookOpen, "Community-centred storytelling that foregrounds local knowledge, adaptation and African climate solutions.", "/cwa-media/IMG_0363.jpg"],
+  ["climate-media-academy", "Climate Media Academy", Users, "A proposed training and mentoring initiative for journalists and media professionals.", "/cwa-media/IMG_0364.jpg"],
+  ["climate-watch-dialogue", "Climate Watch Dialogue", MessageCircle, "A proposed platform for conversations and knowledge exchange on climate priorities.", "/cwa-media/IMG_0365.jpg"],
+  ["research-and-policy", "Climate Watch Research and Policy", ShieldCheck, "A proposed research and policy initiative for evidence-informed decisions and accountability.", "/cwa-media/IMG_0395.jpg"],
+  ["community-voices", "Climate Watch Community Voices", Globe2, "A proposed initiative to include community members, women and young people in climate conversations.", "/cwa-media/IMG_0423.jpg"],
+  ["green-futures-africa", "Green Futures Africa", Sprout, "A proposed initiative. Its scope, activities and implementation status require confirmation.", "/cwa-media/IMG_0424.jpg"],
+  ["climate-stories-to-policy", "Climate Stories to Policy", Lightbulb, "A proposed initiative connecting climate storytelling with policy engagement; activities are to be confirmed.", "/cwa-media/IMG_0425.jpg"]
 ];
 
 async function requestJson(url, options = {}) {
@@ -126,14 +172,34 @@ function ButtonLink({ to, children, light = false, outline = false, className = 
   return <Link className={`button ${light ? "button-white" : outline ? "button-outline" : "button-primary"} ${className}`} to={to}>{children}<ArrowRight size={16} /></Link>;
 }
 
+function FallbackImage({ src, alt = "", className = "", loading = "lazy", fetchPriority, style, fallbackSrc = "", fallbackAlt }) {
+  const [failed, setFailed] = useState(false);
+  const [fallbackFailed, setFallbackFailed] = useState(false);
+  useEffect(() => {
+    setFailed(false);
+    setFallbackFailed(false);
+  }, [src, fallbackSrc]);
+  const showingFallback = (!src || failed) && Boolean(fallbackSrc) && !fallbackFailed;
+  const imageSrc = showingFallback ? fallbackSrc : src;
+  if (!imageSrc || (failed && !showingFallback) || fallbackFailed) {
+    return <span className={`image-fallback ${className}`} role={alt ? "img" : undefined} aria-label={alt ? `${alt} (image unavailable)` : undefined}><Leaf size={32} aria-hidden="true" /></span>;
+  }
+  return <img className={className} src={imageSrc} alt={showingFallback ? fallbackAlt || alt : alt} loading={loading} fetchPriority={fetchPriority} style={style} onError={() => { if (showingFallback) setFallbackFailed(true); else setFailed(true); }} />;
+}
+
+function parseEventDate(value) {
+  if (typeof value !== "string" || !value) return NaN;
+  return Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00` : value);
+}
+
 function Photo({ src, alt, className = "", position }) {
-  return <div className={`photo-frame ${className}`}><img src={src} alt={alt} loading="lazy" style={position ? { objectPosition: position } : undefined} /></div>;
+  return <div className={`photo-frame ${className}`}><FallbackImage src={src} alt={alt} style={position ? { objectPosition: position } : undefined} /></div>;
 }
 
 function PageHero({ eyebrow, title, copy, photo = image.landscape, compact = false }) {
   return (
     <section className={`page-hero${compact ? " page-hero-compact" : ""}`}>
-      <img className="page-hero-image" src={photo} alt="" fetchPriority="high" />
+      <FallbackImage className="page-hero-image" src={photo} alt="" loading="eager" fetchPriority="high" />
       <div className="page-hero-overlay" />
       <div className="site-container page-hero-content">
         <Eyebrow light>{eyebrow}</Eyebrow>
@@ -156,35 +222,23 @@ function ErrorState({ error, retry }) {
   return <div className="error-state" role="alert"><p>{error}</p>{retry && <button className="text-button" onClick={retry}>Try again</button>}</div>;
 }
 
-function ProgramCard({ item, index = 0 }) {
-  const slug = item.slug || "";
-  const Icon = iconBySlug[slug] || Sprout;
-  const fallbackImages = [image.learning, image.advocacy, image.restoration, image.youth, image.community, image.landscape];
-  return (
-    <article className="program-card" id={slug}>
-      <Link to={`/programs/${slug}`} className="program-image" aria-label={`Learn about ${item.title}`}>
-        <img src={item.image || fallbackImages[index % fallbackImages.length]} alt={`Illustrative image for ${item.title}`} loading="lazy" />
-        <span className="program-card-icon"><Icon size={20} /></span>
-      </Link>
-      <div className="program-card-body"><span className="card-overline">Climate action</span><h3><Link to={`/programs/${slug}`}>{item.title}</Link></h3><p>{item.excerpt}</p><Link className="card-link" to={`/programs/${slug}`}>Explore program <ArrowRight size={15} /></Link></div>
-    </article>
-  );
-}
-
 function StoryCard({ item, kind = "article" }) {
-  const date = item.event_date || item.created_at;
-  const dateLabel = date ? new Date(date).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "";
+  const date = kind === "event" ? item.event_date : item.created_at || item.updated_at;
+  const timestamp = kind === "event" ? parseEventDate(date) : Date.parse(date);
+  const dateLabel = Number.isFinite(timestamp) ? new Date(timestamp).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "";
   const externalUrl = kind === "article" ? item.source_url : "";
   const href = externalUrl || (kind === "event" ? `/events/${item.slug}` : kind === "project" ? `/projects/${item.slug}` : `/news/${item.slug}`);
+  const storyImageAlt = item.image ? `Photo accompanying ${item.title}` : `Illustrative Climate Watch Africa photograph for ${item.title}`;
   const StoryLink = externalUrl ? "a" : Link;
   const linkProps = externalUrl ? { href, target: "_blank", rel: "noopener noreferrer" } : { to: href };
   return (
     <article className="story-card">
-      <StoryLink className="story-image" {...linkProps}>{item.image ? <img src={item.image} alt={`Photo accompanying ${item.title}`} loading="lazy" /> : externalUrl ? <span className="story-image-placeholder"><Leaf size={30} aria-hidden="true" /></span> : <img src={image.youth} alt={`Illustrative image for ${item.title}`} loading="lazy" />}
+      <StoryLink className="story-image" {...linkProps}><FallbackImage src={item.image || (externalUrl ? "" : image.youth)} alt={storyImageAlt} fallbackSrc="/cwa-media/IMG_0423.jpg" fallbackAlt={`Illustrative Climate Watch Africa photograph for ${item.title}`} />
         {kind === "event" && <span className="story-image-date"><CalendarDays size={14} />{dateLabel || "Date to be announced"}</span>}
+        {kind === "article" && !item.image && <span className="story-image-note">Illustrative photo</span>}
       </StoryLink>
       <div className="story-body">
-        <div className="story-meta">{kind === "event" ? <><MapPin size={13} />{item.event_location || "Location to be announced"}</> : kind === "project" ? <><MapPin size={13} />{item.event_location || "Climate Watch Africa project"}</> : externalUrl ? <><BookOpen size={13} />Climate Watch Online · {dateLabel}</> : <><BookOpen size={13} />{dateLabel || "Climate Watch Africa update"}</>}</div>
+        <div className="story-meta">{kind === "event" ? <><MapPin size={13} />{item.event_location || "Location to be announced"}</> : kind === "project" ? <><MapPin size={13} />{item.event_location || "Climate Watch Africa project"}</> : <><span className="story-category">{item.category && item.category !== "news" ? item.category : "Climate & environment"}</span><BookOpen size={13} />{externalUrl ? "Climate Watch Online" : SITE_NAME}{dateLabel && ` · ${dateLabel}`}</>}</div>
         <h3><StoryLink {...linkProps}>{item.title}</StoryLink></h3><p>{item.excerpt}</p>
         <StoryLink className="card-link" {...linkProps}>{externalUrl ? "Read on Climate Watch Online" : kind === "event" ? "Event details" : "Read story"} <ArrowRight size={15} /></StoryLink>
       </div>
@@ -197,7 +251,8 @@ function StoryGrid({ type, category = "", emptyTitle, emptyCopy, limit = 3 }) {
   if (loading) return <LoadingState label="Loading stories…" />;
   if (error) return <ErrorState error={error} />;
   if (!items.length) return <EmptyState title={emptyTitle} copy={emptyCopy} />;
-  return <div className="story-grid">{items.slice(0, limit).map((item) => <StoryCard key={item.id} item={item} kind={type} />)}</div>;
+  const sorted = [...items].sort((left, right) => (Date.parse(right.created_at || right.updated_at) || 0) - (Date.parse(left.created_at || left.updated_at) || 0));
+  return <div className="story-grid">{sorted.slice(0, limit).map((item) => <StoryCard key={item.id} item={item} kind={type} />)}</div>;
 }
 
 function ImpactCounter({ item }) {
@@ -232,22 +287,22 @@ function ImpactCounter({ item }) {
   const value = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 0 }).format(count);
   return (
     <div className="impact-stat" ref={(node) => { ref.current = node; }}>
-      {!item.confirmed && <span className="target-label">PROPOSED TARGET</span>}
-      {item.confirmed && <span className="target-label target-confirmed">REPORTED IMPACT</span>}
+      <span className="target-label target-confirmed">VERIFIED IMPACT</span>
       <strong>{value}{item.suffix || "+"}</strong><span>{item.label}</span>
     </div>
   );
 }
 
 function ImpactStrip({ settings }) {
-  const impacts = settings?.impacts?.length ? settings.impacts : impactDefaults;
+  const impacts = (settings?.impacts || []).filter((item) => item.confirmed && item.label && Number.isFinite(Number(item.value)));
   return (
     <section className="impact-section" aria-label="Climate Watch Africa impact figures">
       <div className="wave-divider" aria-hidden="true"><svg viewBox="0 0 1440 96" preserveAspectRatio="none"><path d="M0 37C217 92 348 86 570 49c218-36 393-42 602-11 110 16 195 36 268 32V96H0Z" fill="currentColor" /></svg></div>
       <div className="site-container impact-inner">
-        <div className="impact-heading"><Eyebrow>Our ambition</Eyebrow><h2>Small actions.<br />A powerful movement.</h2><p>We believe local action can grow into lasting change.</p></div>
-        <div className="impact-stats">{impacts.map((item) => <ImpactCounter key={item.label} item={item} />)}</div>
-        {impacts.some((item) => !item.confirmed) && <p className="impact-disclaimer">Illustrative targets supplied for planning only — not verified organisational statistics. Figures remain labelled as proposed targets until confirmed by an administrator.</p>}
+        <div className="impact-heading"><Eyebrow>Our impact</Eyebrow><h2>Evidence matters.<br />So does accountability.</h2><p>We share progress with context, and publish figures only when they have been verified.</p><Link className="card-link" to="/projects#impact">Explore Our Impact <ArrowRight size={15} /></Link></div>
+        {impacts.length
+          ? <div className="impact-stats">{impacts.map((item) => <ImpactCounter key={item.label} item={item} />)}</div>
+          : <p className="impact-empty">Verified impact indicators will appear here when approved data is available.</p>}
       </div>
     </section>
   );
@@ -266,88 +321,132 @@ function CTASection({ title = "The future is something we build together.", copy
 }
 
 function HomePage({ settings }) {
-  const programs = useCollection("program");
-  const home = settings?.home || {
-    heroEyebrow: "Independent African climate journalism",
-    headline: "Evidence for action.",
-    headlineHighlight: "Africa at the centre.",
-    heroDescription: "Advancing climate accountability, environmental justice and informed public participation through credible journalism, knowledge, training and partnerships.",
-    handwritten: "African voices. Sustainable solutions.",
-    aboutTitle: "Independent journalism for a climate-resilient Africa.",
-    aboutDescription: "Climate Watch Africa is an independent African climate media, journalism, storytelling, research and public engagement organisation.",
-    heroImage: ""
+  const home = {
+    heroEyebrow: "Informing. Engaging. Inspiring Action.",
+    headline: "Harnessing Communication",
+    headlineHighlight: "to Drive Climate Action",
+    heroDescription: "Climate Watch Africa is an African climate media and public-engagement organisation advancing climate awareness, environmental accountability and sustainable development through credible journalism, research, storytelling, training and partnerships.",
+    handwritten: "Informing. Engaging. Inspiring Action.",
+    aboutTitle: "Credible information. African voices. Public action.",
+    aboutDescription: "We work at the intersection of journalism, research, communication and public engagement to make climate issues more accessible, amplify overlooked voices and strengthen accountability.",
+    heroImage: "/cwa-media/IMG_0423.jpg",
+    ...settings?.home
   };
   return (
     <>
-      <Meta title="Evidence for action" description="Climate Watch Africa advances climate accountability, environmental justice and informed public participation through credible African journalism, research and engagement." />
+      <Meta title="Harnessing Communication to Drive Climate Action" description="Climate Watch Africa advances climate awareness, environmental accountability and sustainable development through credible journalism, research, storytelling, training and partnerships." />
       <section className="home-hero">
-        <img className="home-hero-photo" src={home.heroImage || "https://images.unsplash.com/photo-1531206715517-5c0ba140b2b8?auto=format&fit=crop&w=2200&q=88"} alt="Young volunteers working together outdoors" fetchPriority="high" />
+        <FallbackImage className="home-hero-photo" src={home.heroImage || "/cwa-media/IMG_0423.jpg"} alt="Climate Watch Africa and Green Advocacy Ghana representatives at a partnership gathering" loading="eager" fetchPriority="high" />
         <div className="home-hero-shade" />
         <div className="site-container home-hero-content">
           <div className="home-copy">
             <Eyebrow light>{home.heroEyebrow}</Eyebrow>
             <h1>{home.headline} <em>{home.headlineHighlight}</em></h1>
             <p>{home.heroDescription}</p>
-            <div className="hero-buttons"><ButtonLink to="/get-involved">Get involved</ButtonLink><Link className="button button-glass" to="/about">Learn more <ArrowRight size={16} /></Link></div>
+            <div className="hero-buttons"><ButtonLink to="/work">Explore Our Work <ArrowRight size={16} /></ButtonLink><Link className="button button-glass" to="/news">Read Our Stories <ArrowUpRight size={16} /></Link><Link className="button button-glass" to="/partnerships">Partner With Us <ArrowRight size={16} /></Link></div>
           </div>
-          <div className="hero-handwritten"><span className="handwritten-mark">✳</span><span>{home.handwritten}</span><svg viewBox="0 0 118 18" aria-hidden="true"><path d="M2 12C26 4 52 4 78 9c14 3 26 3 38-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg></div>
-          <div className="hero-scroll"><span /> Rooted in community. Growing through action.</div>
+          <div className="hero-handwritten"><span className="handwritten-mark">✳</span><span>Climate Action Now.</span><svg viewBox="0 0 118 18" aria-hidden="true"><path d="M2 12C26 4 52 4 78 9c14 3 26 3 38-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg></div>
+          <div className="hero-scroll"><span /> African perspectives. Evidence for action.</div>
         </div>
       </section>
       <ImpactStrip settings={settings} />
       <section className="section-space about-home" id="about">
         <div className="site-container about-home-grid">
           <div className="about-photo-stack">
-            <Photo src={image.youth} alt="Young people gathered to share ideas" className="about-main-photo" />
-            <div className="photo-caption"><span><Leaf size={15} /></span><div><strong>Young people at the centre</strong><small>Climate action starts with us.</small></div></div>
-            <span className="photo-decoration" aria-hidden="true">GROW<br />TOGETHER</span>
+            <Photo src="/cwa-media/IMG_0383.jpg" alt="Climate Watch Africa and Green Advocacy Ghana representatives in dialogue" className="about-main-photo" />
+            <div className="photo-caption"><span><Leaf size={15} /></span><div><strong>Information can move action</strong><small>African voices. Shared purpose.</small></div></div>
+            <span className="photo-decoration" aria-hidden="true">EVIDENCE<br />TO ACTION</span>
           </div>
           <div className="about-home-copy">
-            <SectionTitle eyebrow="Who we are" title={home.aboutTitle} copy={home.aboutDescription} />
-            <p className="body-copy">We bring people together to learn, speak up and explore practical ways to care for our environment. Our work is grounded in youth empowerment, community collaboration and the belief that every voice can help shape a more sustainable future.</p>
+            <SectionTitle eyebrow="Who we are" title="Climate communication for a just, sustainable and resilient Africa." copy="Climate change shapes the environment, economies, livelihoods and development. Addressing it requires credible information, informed citizens, accountable institutions and meaningful public participation." />
+            <p className="body-copy">{home.aboutDescription} Through independent reporting, investigations, storytelling, capacity development and strategic partnerships, we seek to connect information with action.</p>
             <div className="values-row">
-              <span><Leaf size={16} />Climate action</span><span><Users size={16} />Youth leadership</span><span><Sprout size={16} />Sustainable solutions</span>
+              <span><ShieldCheck size={16} />Editorial independence</span><span><Globe2 size={16} />African perspectives</span><span><Users size={16} />Inclusive participation</span>
             </div>
-            <ButtonLink to="/mission" outline>Explore our mission</ButtonLink>
+            <ButtonLink to="/about" outline>Learn More About Us</ButtonLink>
           </div>
         </div>
       </section>
       <section className="section-space programs-home">
         <div className="site-container">
           <div className="section-head-row">
-            <SectionTitle eyebrow="What we do" title="From climate learning to local action." copy="Explore the ways we create space for young people and communities to shape a greener future." />
-            <Link className="arrow-link" to="/programs">All our programs <ArrowUpRight size={15} /></Link>
+            <SectionTitle eyebrow="What we do" title="Six connected areas of work." copy="Our work connects journalism, research, learning and public engagement to strengthen climate communication, accountability and inclusive action." />
+            <Link className="arrow-link" to="/work">Explore All Our Work <ArrowUpRight size={15} /></Link>
           </div>
-          {programs.loading ? <LoadingState label="Loading programs…" /> : programs.error ? <ErrorState error={programs.error} /> :
-            <div className="program-grid">{programs.items.slice(0, 4).map((item, index) => <ProgramCard key={item.id} item={item} index={index} />)}</div>}
+          <div className="work-card-grid">{workAreas.map((area, index) => {
+            const Icon = area.icon;
+            return <Link className="work-card" to={`/work/${area.id}`} key={area.id}><FallbackImage className="work-card-image" src={area.image} alt="Climate Watch Africa organisational photograph from a partnership gathering" /><span className="work-card-icon"><Icon size={21} /></span><small>0{index + 1}</small><h3>{area.title}</h3><p>{area.summary}</p><span className="card-link">Explore this area <ArrowRight size={15} /></span></Link>;
+          })}</div>
+        </div>
+      </section>
+      <section className="section-space bg-soft">
+        <div className="site-container">
+          <div className="section-head-row"><SectionTitle eyebrow="Proposed initiatives" title="Turning our mission into action." copy="These programme concepts are under development. We will confirm their status and announce activities when they are approved." /><Link className="arrow-link" to="/programs">Discover Our Programmes <ArrowUpRight size={15} /></Link></div>
+          <div className="programme-grid">{proposedProgrammes.slice(0, 3).map(([id, title, Icon, summary, photo]) => <article className="programme-card" key={id}><div className="programme-card-visual"><FallbackImage src={photo} alt="Climate Watch Africa organisational photograph; this programme is proposed." /><span><Icon size={22} /></span></div><span className="programme-status">PROPOSED · IN DEVELOPMENT</span><h3>{title}</h3><p>{summary}</p><Link className="card-link" to={`/programs#${id}`}>View status <ArrowRight size={15} /></Link></article>)}</div>
         </div>
       </section>
       <section className="section-space event-section">
         <div className="site-container">
-          <div className="section-head-row"><SectionTitle eyebrow="Come along" title="Meet us where change is happening." copy="Workshops, conversations and community gatherings are a chance to learn together and turn ideas into action." /><Link className="arrow-link" to="/events">View all events <ArrowUpRight size={15} /></Link></div>
-          <StoryGrid type="event" emptyTitle="The next gathering is taking shape." emptyCopy="No events have been announced yet. Check back here for upcoming activities, dates and registration details." />
+          <div className="section-head-row"><SectionTitle eyebrow="The newsroom" title="Climate and environment through our lens." copy="Explore recent reporting, investigations, features and analysis. Stories from Climate Watch Online link to their original publisher." /><Link className="arrow-link" to="/news">Visit the Newsroom <ArrowUpRight size={15} /></Link></div>
+          <StoryGrid type="article" limit={6} emptyTitle="Stories will appear here when published." emptyCopy="The newsroom will share reporting and analysis as it becomes available." />
         </div>
       </section>
-      <section className="section-space news-section">
+      <section className="section-space bg-soft">
         <div className="site-container">
-          <div className="section-head-row"><SectionTitle eyebrow="From the field" title="Stories that move us forward." copy="Reflections, ideas and updates from people working towards a greener tomorrow." /><Link className="arrow-link" to="/news">More stories <ArrowUpRight size={15} /></Link></div>
-          <StoryGrid type="article" emptyTitle="Our first stories are on their way." emptyCopy="News and articles will appear here once they are reviewed and published by the Climate Watch Africa team." />
+          <article className="institution-feature">
+            <div><Eyebrow>Investigations & accountability</Eyebrow><h2>Asking the questions that matter.</h2><p>Climate and environmental challenges require scrutiny, transparency and accountability. Our public-interest approach examines decisions, policies and commitments affecting Africa’s environment and climate future.</p><Link className="card-link" to="/news?topic=investigations">Explore newsroom reporting <ArrowRight size={15} /></Link></div>
+            <Photo src="/cwa-media/IMG_0423.jpg" alt="Climate Watch Africa representatives at a partnership gathering" />
+          </article>
         </div>
       </section>
-      <CTASection title="Get involved today!" copy="Volunteer. Partner. Share an idea. Help make climate action part of everyday life." button="Join us" />
+      <section className="section-space research-home">
+        <div className="site-container research-home-grid"><div><Eyebrow>Research & policy</Eyebrow><h2>Evidence for better decisions.</h2><p>Research and policy work can strengthen public understanding and inform climate and environmental decisions. Published reports and policy materials will be listed as they are approved for sharing.</p><ButtonLink to="/research">Explore Research and Publications</ButtonLink></div><span className="research-home-mark"><ShieldCheck size={52} /></span></div>
+      </section>
+      <section className="section-space bg-soft">
+        <div className="site-container academy-home-grid">
+          <div><Eyebrow>Climate Media Academy</Eyebrow><h2>Building the next generation of climate storytellers.</h2><p>The proposed Climate Media Academy is intended to support climate journalism through training, mentoring and professional development. It is under development; no active courses or fellowships are currently announced.</p><div className="hero-buttons"><ButtonLink to="/academy">Explore the Academy</ButtonLink><Link className="arrow-link" to="/contact?subject=training">Ask about opportunities <ArrowRight size={15} /></Link></div></div>
+          <Photo src="/cwa-media/IMG_0360.jpg" alt="Climate Watch Africa and Green Advocacy Ghana representatives during a partnership discussion" />
+        </div>
+      </section>
+      <section className="section-space">
+        <div className="site-container">
+          <div className="section-head-row"><SectionTitle eyebrow="Events & dialogue" title="Bringing people together for climate action." copy="We seek to connect policymakers, researchers, journalists, civil society, young people and communities in conversations about climate priorities." /><Link className="arrow-link" to="/events">Explore Events and Dialogue <ArrowUpRight size={15} /></Link></div>
+          <StoryGrid type="event" limit={3} emptyTitle="No events are currently announced." emptyCopy="Dates, locations and event details will be shared once confirmed." />
+        </div>
+      </section>
+      <section className="section-space bg-soft">
+        <div className="site-container partner-home-grid"><Photo src="/cwa-media/IMG_0423.jpg" alt="Climate Watch Africa and Green Advocacy Ghana representatives at the memorandum signing" /><div><Eyebrow>Partners & collaborators</Eyebrow><h2>Working together for a sustainable Africa.</h2><p>Climate Watch Africa and Green Advocacy Ghana have entered a Memorandum of Understanding to advance shared commitments to climate awareness, environmental advocacy and public engagement.</p><ButtonLink to="/partnerships" outline>Become a Partner</ButtonLink></div></div>
+      </section>
+      <section className="newsletter-home">
+        <div className="site-container newsletter-home-grid"><div><Eyebrow light>Stay informed. Stay engaged.</Eyebrow><h2>Climate stories, research and opportunities—straight to your inbox.</h2><p>Register your interest in future email updates. Sign-ups are stored as requests; an automated mailing service is not currently configured. You can request withdrawal of consent at any time.</p><Link to="/privacy">Read our privacy notice</Link></div><NewsletterForm /></div>
+      </section>
+      <section className="cta-section home-cta">
+        <div className="cta-orb" aria-hidden="true" />
+        <div className="site-container cta-inner home-cta-inner"><div><Eyebrow light>Join the conversation</Eyebrow><h2>Be part of the climate conversation.</h2><p>Whether you are a journalist, researcher, policymaker, young person, organisation or community advocate, there is a role you can play.</p></div><div className="home-cta-buttons"><ButtonLink to="/get-involved" light>Work With Us</ButtonLink><Link className="button button-glass" to="/donations">Support Our Mission <ArrowRight size={16} /></Link><Link className="button button-glass" to="/contact">Contact Us <ArrowRight size={16} /></Link></div></div>
+      </section>
     </>
   );
 }
 
 function AboutPage() {
+  const values = [
+    ["Editorial Independence", "We uphold independent journalism and seek to remain free from undue influence."],
+    ["Integrity", "We aim to act honestly, transparently and ethically across all our work."],
+    ["Accountability", "We promote responsibility and transparency in environmental and climate governance."],
+    ["Environmental Justice", "We amplify concerns about unequal environmental and climate impacts."],
+    ["Inclusion", "We seek meaningful opportunities for women, young people, vulnerable groups and local communities to participate."],
+    ["Evidence and Credibility", "We promote accurate, verified and research-informed information."],
+    ["African Perspectives", "We advance African voices, experiences, knowledge and solutions."],
+    ["Collaboration", "We build meaningful partnerships to strengthen climate action."],
+    ["Innovation", "We welcome new ideas, technologies and communication approaches."]
+  ];
   const blocks = [
     ["who-we-are", "Who We Are", "Climate Watch Africa is an independent African climate media, journalism, storytelling, research and public engagement organisation advancing climate accountability, environmental justice, informed public participation and sustainable development."],
     ["vision", "Our Vision", "A just, sustainable and climate-resilient Africa informed by credible journalism, empowered communities, accountable institutions and inclusive climate action."],
     ["mission", "Our Mission", "To advance climate awareness, environmental accountability and public participation across Africa through independent journalism, research, storytelling, media capacity development, community engagement and strategic partnerships."],
     ["purpose", "Institutional Purpose", "Climate Watch Africa bridges climate information, environmental accountability, public understanding, community participation and policy action by placing African voices, evidence and solutions at the centre of climate communication and engagement."],
-    ["values", "Our Core Values", "Editorial independence; integrity and accountability; environmental justice; inclusion and equity; evidence-based journalism; African perspectives and solutions; collaboration; innovation; and public interest."],
-    ["history", "Our History", "Our story is shaped by the growing determination of young people to be heard and to take part in building the future they want. Climate Watch Africa's founding story and milestones have not yet been provided for publication."],
-    ["team", "Our Team", "Climate Watch Africa brings together journalists, researchers, communicators and partners committed to credible reporting and public-interest climate action. Team names and biographies will be added when confirmed."],
+    ["history", "Our Story & Institutional Journey", "Climate Watch Africa's founding story, establishment circumstances, key milestones and institutional journey have not yet been provided for publication. These details will be added after the organisation confirms and approves its history."],
+    ["team", "Our Team", "Team names, roles and biographies will be added when confirmed and approved for publication."],
     ["leadership", "Board & Leadership", "Good leadership means listening, learning and being accountable to the communities we serve. Board and leadership details will be shared when confirmed by the organisation."],
     ["partners", "Partners & Supporters", "Climate Watch Africa partners with organisations committed to independent climate journalism, environmental accountability and public participation. Our Memorandum of Understanding with Green Advocacy Ghana advances a shared approach to climate communication and sustainable development."]
   ];
@@ -355,8 +454,9 @@ function AboutPage() {
     <>
       <Meta title="About us" description={pageContent.about.summary} />
       <PageHero eyebrow={`About ${SITE_NAME}`} title={pageContent.about.title} copy={pageContent.about.summary} photo={pageContent.about.image} />
-      <section className="section-space about-detail"><div className="site-container about-detail-grid"><Photo src={image.youth} alt="Young people taking part in a community conversation" /><div><Eyebrow>Our approach</Eyebrow><h2>Listen locally.<br />Report credibly.<br /><span>Act for justice.</span></h2><p>We connect climate information, journalism, research and public engagement. Our work honours African evidence and lived experience while advancing accountability, inclusion and sustainable development.</p><ButtonLink to="/mission">Discover our mission</ButtonLink></div></div></section>
+      <section className="section-space about-detail" id="approach"><div className="site-container about-detail-grid"><Photo src="/cwa-media/IMG_0383.jpg" alt="Climate Watch Africa representatives at a partnership discussion" /><div><Eyebrow>Our approach</Eyebrow><h2>Listen locally.<br />Report credibly.<br /><span>Act for justice.</span></h2><p>We connect climate information, journalism, research and public engagement. Our work honours African evidence and lived experience while advancing accountability, inclusion and sustainable development.</p><ButtonLink to="/mission">Discover our mission</ButtonLink></div></div></section>
       <section className="section-space bg-soft"><div className="site-container anchored-content">{blocks.map(([id, title, text], index) => <article id={id} className="about-anchor-card" key={id}><span className="anchor-index">0{index + 1}</span><div><h2>{title}</h2><p>{text}</p></div><ChevronRight size={18} /></article>)}</div></section>
+      <section className="section-space" id="values"><div className="site-container"><SectionTitle eyebrow="What guides us" title="Our core values" copy="The principles that guide how Climate Watch Africa works and engages with the public." /><div className="values-grid">{values.map(([title, copy], index) => <article className="value-card" key={title}><small>0{index + 1}</small><h2>{title}</h2><p>{copy}</p></article>)}</div></div></section>
       <CTASection />
     </>
   );
@@ -365,7 +465,7 @@ function AboutPage() {
 function MissionPage() {
   const pillars = [
     [BookOpen, "Independent journalism", "Produce credible news, investigations, features and evidence-based storytelling."],
-    [Users, "Media capacity development", "Train, mentor and equip journalists and climate communicators through the Climate Academy."],
+    [Users, "Media capacity development", "The proposed Climate Media Academy is intended to support journalists and climate communicators through training and mentoring."],
     [Sprout, "Community engagement", "Advance public understanding, participation and locally grounded climate solutions."],
     [Globe2, "Accountability and justice", "Strengthen environmental accountability and equitable, inclusive climate action."]
   ];
@@ -380,32 +480,86 @@ function MissionPage() {
   );
 }
 
-function ProgramsPage() {
-  const programs = useCollection("program");
+function OurWorkPage() {
   return (
     <>
-      <Meta title="Our programs" description="Explore Climate Watch Africa programs in environmental education, climate advocacy, restoration, youth empowerment, community sustainability and green innovation." />
-      <PageHero eyebrow="Learning into action" title="Programs that grow leadership and possibility." copy="Explore the areas where Climate Watch Africa brings young people and communities together for environmental education and practical climate action." photo={image.landscape} compact />
-      <section className="section-space"><div className="site-container"><SectionTitle eyebrow="Our programs" title="A connected approach to climate action." copy="Each program creates opportunities to learn, lead and take part in building a more sustainable future." />{programs.loading ? <LoadingState label="Loading programs…" /> : programs.error ? <ErrorState error={programs.error} /> : programs.items.length ? <div className="program-grid program-grid-large">{programs.items.map((item, i) => <ProgramCard key={item.id} item={item} index={i} />)}</div> : <EmptyState title="Programs are being updated." copy="Check back soon for the latest Climate Watch Africa programs." />}</div></section>
-      <CTASection title="Have an idea for your community?" copy="Let's explore what climate action could look like where you are." button="Share your idea" to="/get-involved#start-initiative" />
+      <Meta title="Our work" description="Explore Climate Watch Africa's six connected areas of climate journalism, research, media development and public engagement." />
+      <PageHero eyebrow="Our work" title="Communication, evidence and participation for climate action." copy="Our strategic work brings journalism, research, learning and public engagement together to advance climate awareness, accountability and inclusive action." photo="/cwa-media/IMG_0383.jpg" />
+      <section className="section-space"><div className="site-container work-detail-grid">{workAreas.map((area, index) => {
+        const Icon = area.icon;
+        return <article id={area.id} className="work-detail-card" key={area.id}><FallbackImage className="work-detail-image" src={area.image} alt="Climate Watch Africa organisational photograph from a partnership gathering" /><div className="work-detail-heading"><span className="work-card-icon"><Icon size={21} /></span><small>0{index + 1}</small></div><h2>{area.title}</h2><p>{area.summary}</p><ul>{area.details.map((detail) => <li key={detail}>{detail}</li>)}</ul><Link className="card-link" to={`/work/${area.id}`}>Explore this area <ArrowRight size={15} /></Link></article>;
+      })}</div></section>
+      <CTASection title="Connect with our work." copy="We welcome enquiries from journalists, researchers, communities and organisations interested in climate communication and public engagement." button="Start a conversation" to="/contact" />
     </>
   );
 }
 
-function ProgramDetailPage() {
+function WorkAreaPage() {
   const { slug } = useParams();
-  const programs = useCollection("program");
-  const item = programs.items.find((program) => program.slug === slug);
-  const detail = programDetails[slug];
-  if (programs.loading) return <PageHero eyebrow={`${SITE_NAME} programs`} title="Loading program…" compact />;
-  if (programs.error) return <main className="section-space site-container"><ErrorState error={programs.error} /></main>;
-  if (!item) return <Navigate to="/programs" replace />;
+  const area = workAreas.find((item) => item.id === slug);
+  if (!area) return <Navigate to="/work" replace />;
+  const Icon = area.icon;
   return (
     <>
-      <Meta title={item.title} description={item.excerpt} />
-      <PageHero eyebrow={`${SITE_NAME} program`} title={item.title} copy={item.excerpt} photo={item.image || detail?.image || image.landscape} compact />
-      <section className="section-space"><div className="site-container detail-content-grid"><div><Eyebrow>Why this matters</Eyebrow><h2>{item.title} starts with people.</h2><p>{item.body || detail?.body || item.excerpt}</p><ButtonLink to="/volunteer">Get involved</ButtonLink></div><Photo src={item.image || detail?.image || image.landscape} alt={`Illustrative image for ${item.title}`} /></div></section>
-      <CTASection title="Help bring this work to life." button="Volunteer with us" to="/volunteer" />
+      <Meta title={area.title} description={area.summary} />
+      <PageHero eyebrow="Our work" title={area.title} copy={area.summary} photo={area.image} compact />
+      <section className="section-space"><div className="site-container work-area-detail"><span className="work-card-icon"><Icon size={22} /></span><SectionTitle eyebrow="Focus areas" title="How this area contributes" copy="These strategic priorities describe Climate Watch Africa's institutional direction; they do not claim that every activity is currently underway." /><ul>{area.details.map((detail) => <li key={detail}>{detail}</li>)}</ul><Link className="card-link" to="/contact?subject=work">Enquire about this area <ArrowRight size={15} /></Link></div></section>
+      <CTASection title="Connect with this area of work." button="Contact us" to="/contact?subject=work" />
+    </>
+  );
+}
+
+function ResearchPage() {
+  const publications = useCollection("article", "publication");
+  return (
+    <>
+      <Meta title="Research & policy" description="Research, policy analysis and publications from Climate Watch Africa." />
+      <PageHero eyebrow="Research & policy" title="Evidence for better decisions." copy="We support research, evidence-based analysis and public-interest reporting on climate governance, environmental accountability, climate finance, energy transitions, adaptation and sustainable development." photo="/cwa-media/IMG_0395.jpg" compact />
+      <section className="section-space"><div className="site-container"><div className="knowledge-focus-grid">
+        <article><span><BookOpen size={20} /></span><h2>Research and analysis</h2><p>Research partnerships and analysis are intended to strengthen public understanding of climate and environmental priorities.</p></article>
+        <article id="climate-finance"><span><ShieldCheck size={20} /></span><h2>Accountability</h2><p>Evidence can help communities and decision-makers assess policies, commitments and environmental outcomes, including climate finance.</p></article>
+        <article><span><Globe2 size={20} /></span><h2>Policy engagement</h2><p>Accessible knowledge products can contribute to informed, inclusive public discussion and decision-making.</p></article>
+      </div></div></section>
+      <section className="section-space bg-soft" id="publications"><div className="site-container"><SectionTitle eyebrow="Reports & publications" title="Knowledge products" copy="Published reports and policy materials from Climate Watch Africa will be listed here once approved for public release." />{publications.loading ? <LoadingState label="Loading publications…" /> : publications.error ? <ErrorState error={publications.error} /> : publications.items.length ? <div className="story-grid">{publications.items.map((item) => <StoryCard key={item.id} item={item} />)}</div> : <EmptyState title="No publications are available yet." copy="Please check back for research reports, policy briefs and special publications." />}</div></section>
+      <CTASection title="Explore a research partnership." copy="Contact us about research, policy analysis, data or knowledge-sharing collaborations." button="Discuss collaboration" to="/contact?subject=research" />
+    </>
+  );
+}
+
+function AcademyPage() {
+  return (
+    <>
+      <Meta title="Climate Media Academy" description="Information about the proposed Climate Watch Africa Climate Media Academy." />
+      <PageHero eyebrow="Climate Media Academy" title="Building the next generation of climate storytellers." copy="The proposed Academy is intended to strengthen climate journalism through training, mentoring, professional development and collaboration." photo="/cwa-media/IMG_0360.jpg" compact />
+      <section className="section-space"><div className="site-container academy-status-panel"><span className="programme-status">PROPOSED · IN DEVELOPMENT</span><h2>Programme details are being developed.</h2><p>Training programmes, fellowships, mentorship, learning resources and opportunities will be published when they are confirmed. There are no active Academy applications announced at this time.</p><Link className="button button-primary" to="/contact?subject=training">Training enquiries <ArrowRight size={16} /></Link></div></section>
+    </>
+  );
+}
+
+function ResourcesPage() {
+  const resources = [
+    ["Annual reports", "Institutional reporting and verified organisational updates."],
+    ["Policies and guidelines", "Approved policies and organisational guidance."],
+    ["Media resources", "Information and materials for journalists and collaborators."],
+    ["Climate information", "Accessible climate and environmental knowledge resources."]
+  ];
+  return (
+    <>
+      <Meta title="Resources" description="Institutional publications, media resources and climate information from Climate Watch Africa." />
+      <PageHero eyebrow="Resources" title="Knowledge worth sharing." copy="Find institutional publications, policies, media resources and climate information as they are approved for public use." photo="/cwa-media/IMG_0383.jpg" compact />
+      <section className="section-space"><div className="site-container resource-grid">{resources.map(([title, copy]) => <article className="resource-card" key={title}><span><BookOpen size={20} /></span><h2>{title}</h2><p>{copy}</p><small>Resources are being prepared for publication.</small></article>)}</div></section>
+      <CTASection title="Looking for a specific resource?" copy="Contact Climate Watch Africa and tell us what you need." button="Contact us" to="/contact" />
+    </>
+  );
+}
+
+function ProgramsPage() {
+  return (
+    <>
+      <Meta title="Proposed programmes" description="Proposed Climate Watch Africa programmes and their development status." />
+      <PageHero eyebrow="Programmes" title="Turning our mission into action." copy="These programme names are proposed initiatives. Their activities and operational status are under development and will be confirmed before launch." photo="/cwa-media/IMG_0423.jpg" compact />
+      <section className="section-space"><div className="site-container"><SectionTitle eyebrow="Programme concepts" title="Proposed initiatives" copy="We will publish details about activities, partners and opportunities only when each initiative is confirmed." /><div className="programme-grid">{proposedProgrammes.map(([id, title, Icon, summary, photo]) => <article className="programme-card" id={id} key={id}><div className="programme-card-visual"><FallbackImage src={photo} alt="Climate Watch Africa organisational photograph; this programme is proposed." /><span><Icon size={22} /></span></div><span className="programme-status">PROPOSED · IN DEVELOPMENT</span><h2>{title}</h2><p>{summary}</p><Link className="card-link" to={`/contact?subject=${encodeURIComponent(title)}`}>Enquire about this initiative <ArrowRight size={15} /></Link></article>)}</div></div></section>
+      <CTASection title="Interested in a proposed initiative?" copy="Contact us to discuss the current development status." button="Contact Climate Watch Africa" to="/contact?subject=programme" />
     </>
   );
 }
@@ -423,9 +577,9 @@ function ProjectsPage() {
         <div className="project-sections">
           <section id="completed"><Eyebrow>Completed work</Eyebrow><h2>Every step is a chance to learn.</h2><p>Completed projects and verified outcomes will be added here by the Climate Watch Africa team. We are committed to sharing progress transparently.</p></section>
           <section id="locations"><Eyebrow>Where we work</Eyebrow><h2>Rooted in community.</h2><p>Project locations will be shared as activities are confirmed. We value local knowledge and community leadership wherever we work.</p></section>
-          <section id="impact"><Eyebrow>Our impact</Eyebrow><h2>Honest reporting matters.</h2><p>Impact figures on this site are clearly marked as proposed targets until confirmed. Verified reporting will include context and learning, not just numbers.</p><Link className="card-link" to="/contact">Ask us about our approach <ArrowRight size={15} /></Link></section>
+          <section id="impact"><Eyebrow>Our impact</Eyebrow><h2>Honest reporting matters.</h2><p>Impact figures will be published only when supported by verified data and appropriate context.</p><Link className="card-link" to="/contact">Ask us about our approach <ArrowRight size={15} /></Link></section>
           <section id="stories"><Eyebrow>Success stories</Eyebrow><h2>People make change possible.</h2><p>Community stories and project reflections will be published here once reviewed and approved.</p></section>
-          <section id="gallery" className="project-gallery"><Eyebrow>Media gallery</Eyebrow><h2>Moments from the movement.</h2><p>Images from published Climate Watch Africa projects appear here.</p>{projects.loading ? <LoadingState label="Loading the gallery…" /> : projects.error ? <ErrorState error={projects.error} /> : projects.items.filter((item) => item.image).length ? <div className="mini-gallery">{projects.items.filter((item) => item.image).map((item) => <Link key={item.id} to={`/projects/${item.slug}`} aria-label={`View ${item.title}`}><img src={item.image} alt={item.title} loading="lazy" /><span>{item.title}<ArrowUpRight size={13} /></span></Link>)}</div> : <EmptyState title="The gallery is growing." copy="Images will be added as project stories are published." />}</section>
+          <section id="gallery" className="project-gallery"><Eyebrow>Media gallery</Eyebrow><h2>Moments from the movement.</h2><p>Images from published Climate Watch Africa projects appear here.</p>{projects.loading ? <LoadingState label="Loading the gallery…" /> : projects.error ? <ErrorState error={projects.error} /> : projects.items.filter((item) => item.image).length ? <div className="mini-gallery">{projects.items.filter((item) => item.image).map((item) => <Link key={item.id} to={`/projects/${item.slug}`} aria-label={`View ${item.title}`}><FallbackImage src={item.image} alt={item.title} loading="lazy" /><span>{item.title}<ArrowUpRight size={13} /></span></Link>)}</div> : <EmptyState title="The gallery is growing." copy="Images will be added as project stories are published." />}</section>
           <section id="publications" className="project-publications"><Eyebrow>Reports & publications</Eyebrow><h2>Learning worth sharing.</h2><p>Reports, guides and publications from Climate Watch Africa.</p>{publications.loading ? <LoadingState label="Loading publications…" /> : publications.error ? <ErrorState error={publications.error} /> : publications.items.length ? <div className="story-grid">{publications.items.map((item) => <StoryCard key={item.id} item={item} />)}</div> : <EmptyState title="Publications are being prepared." copy="Reports and learning resources will appear here once they are ready to share." />}</section>
         </div>
         <section className="project-list"><SectionTitle eyebrow="Project updates" title="Explore current work" copy="Published projects and updates from the Climate Watch Africa team." />{projects.loading ? <LoadingState /> : projects.error ? <ErrorState error={projects.error} /> : projects.items.length ? <div className="story-grid">{projects.items.map((item) => <StoryCard key={item.id} item={item} kind="project" />)}</div> : <EmptyState title="Project updates are being prepared." copy="The team will share current and completed projects here after details are confirmed." />}</section>
@@ -438,13 +592,40 @@ function ProjectsPage() {
 function NewsPage() {
   const [search] = useSearchParams();
   const category = search.get("type") || "";
+  const topic = search.get("topic") || "";
   const news = useCollection("article", category);
-  const title = category === "blog" ? "Ideas and perspectives" : category === "press" ? "Statements & press releases" : category === "publication" ? "Reports & publications" : `Stories from ${SITE_NAME}`;
+  const topics = [
+    ["investigations", "Investigations", ["investigat", "accountability", "oversight", "audit", "probe"]],
+    ["features", "Features & interviews", ["feature", "interview", "profile", "community voices"]],
+    ["analysis", "Editorials & explainers", ["analysis", "editorial", "explainer", "opinion", "commentary"]],
+    ["climate-policy", "Climate policy", ["climate policy", "policy", "legislation", "government", "governance"]],
+    ["energy", "Energy", ["energy", "solar", "renewable", "electricity", "fossil fuel", "oil", "gas"]],
+    ["environment", "Environment", ["environment", "environmental", "pollution", "mining", "forest", "deforestation"]],
+    ["climate-finance", "Climate finance", ["climate finance", "finance", "funding", "investment", "loss and damage"]],
+    ["agriculture", "Agriculture", ["agriculture", "farming", "farmer", "crops", "food system"]],
+    ["water", "Water", ["water", "flood", "drought", "waterway"]],
+    ["waste", "Waste & pollution", ["waste", "plastic", "pollution", "recycl", "sanitation"]],
+    ["climate-justice", "Climate justice", ["justice", "equity", "gender", "women", "youth", "displacement"]],
+    ["green-jobs", "Green jobs", ["green jobs", "employment", "livelihood", "green economy"]],
+    ["communities", "Communities", ["community", "communities", "local people", "indigenous"]]
+  ];
+  const activeTopic = topics.find(([key]) => key === topic);
+  const filteredItems = activeTopic
+    ? news.items.filter((item) => {
+      const text = [item.title, item.excerpt, item.body, item.category].filter(Boolean).join(" ").toLowerCase();
+      return activeTopic[2].some((term) => text.includes(term));
+    })
+    : news.items;
+  const title = activeTopic ? activeTopic[1] : category === "blog" ? "Ideas and perspectives" : category === "press" ? "Statements & press releases" : category === "publication" ? "Reports & publications" : "Climate and environment through our lens";
   return (
     <>
-      <Meta title={title} description={`Read climate action stories, reflections and updates from ${SITE_NAME}.`} />
-      <PageHero eyebrow="News & blog" title={title} copy="Ideas, reflections and updates from people working towards a greener tomorrow." photo={image.youth} compact />
-      <section className="section-space"><div className="site-container"><div className="news-filter-row"><Link className={!category ? "filter-chip filter-active" : "filter-chip"} to="/news">All stories</Link><Link className={category === "blog" ? "filter-chip filter-active" : "filter-chip"} to="/news?type=blog">Blog</Link><Link className={category === "press" ? "filter-chip filter-active" : "filter-chip"} to="/news?type=press">Press releases</Link><Link className={category === "publication" ? "filter-chip filter-active" : "filter-chip"} to="/news?type=publication">Publications</Link></div>{news.loading ? <LoadingState label="Loading stories…" /> : news.error ? <ErrorState error={news.error} /> : news.items.length ? <div className="story-grid">{news.items.map((item) => <StoryCard key={item.id} item={item} />)}</div> : <EmptyState title="Fresh stories are on their way." copy="Approved news, blog articles, press releases and publications will appear here." />}</div></section>
+      <Meta title={title} description={`Read climate reporting, investigations, features and analysis from ${SITE_NAME}.`} />
+      <PageHero eyebrow="Newsroom" title={title} copy="Explore climate and environmental reporting, investigations, features, perspectives and analysis. Stories from Climate Watch Online link to the original publisher." photo="/cwa-media/IMG_0423.jpg" compact />
+      <section className="section-space"><div className="site-container">
+        <div className="news-filter-group"><strong>Content type</strong><div className="news-filter-row"><Link className={!category ? "filter-chip filter-active" : "filter-chip"} to="/news">All stories</Link><Link className={category === "blog" ? "filter-chip filter-active" : "filter-chip"} to="/news?type=blog">Blog</Link><Link className={category === "press" ? "filter-chip filter-active" : "filter-chip"} to="/news?type=press">Press releases</Link><Link className={category === "publication" ? "filter-chip filter-active" : "filter-chip"} to="/news?type=publication">Publications</Link></div></div>
+        <div className="news-filter-group"><strong>Browse by topic</strong><div className="news-filter-row"><Link className={!topic ? "filter-chip filter-active" : "filter-chip"} to="/news">All topics</Link>{topics.map(([key, label]) => <Link className={topic === key ? "filter-chip filter-active" : "filter-chip"} key={key} to={`/news?topic=${key}`}>{label}</Link>)}</div><small className="filter-note">Topic filters match terms in story headlines and descriptions.</small></div>
+        {news.loading ? <LoadingState label="Loading stories…" /> : news.error ? <ErrorState error={news.error} /> : filteredItems.length ? <div className="story-grid">{filteredItems.map((item) => <StoryCard key={item.id} item={item} />)}</div> : <EmptyState title={activeTopic ? `No stories are tagged for ${activeTopic[1]} yet.` : "Fresh stories are on their way."} copy={activeTopic ? "Topic filters use terms in story headlines and descriptions. Browse all stories or choose another topic." : "Approved news, blog articles, press releases and publications will appear here."} />}
+      </div></section>
       <CTASection title="Have a story worth sharing?" button="Get in touch" to="/contact" />
     </>
   );
@@ -452,11 +633,24 @@ function NewsPage() {
 
 function EventsPage() {
   const events = useCollection("event");
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const datedEvents = events.items.map((item) => ({ item, date: parseEventDate(item.event_date) })).filter(({ date }) => Number.isFinite(date));
+  const upcoming = datedEvents.filter(({ date }) => date >= today.getTime()).sort((left, right) => left.date - right.date).map(({ item }) => item);
+  const past = datedEvents.filter(({ date }) => date < today.getTime()).sort((left, right) => right.date - left.date).map(({ item }) => item);
+  const undated = events.items.filter((item) => !Number.isFinite(parseEventDate(item.event_date)));
   return (
     <>
-      <Meta title="Events & activities" description={`Join ${SITE_NAME} workshops, community gatherings and youth-led climate activities.`} />
-      <PageHero eyebrow="Events & activities" title="Make room for ideas to take root." copy="Gather, learn and connect with others who care about a greener, more resilient future." photo={image.community} compact />
-      <section className="section-space"><div className="site-container"><SectionTitle eyebrow="Upcoming" title="Find your next moment to take part." copy={`Explore upcoming ${SITE_NAME} activities and opportunities to connect.`} />{events.loading ? <LoadingState label="Loading events…" /> : events.error ? <ErrorState error={events.error} /> : events.items.length ? <div className="story-grid">{events.items.map((item) => <StoryCard key={item.id} item={item} kind="event" />)}</div> : <EmptyState title="No upcoming events just yet." copy="New events will be announced here when dates and locations are confirmed. Sign up for updates so you don't miss out." />}</div></section>
+      <Meta title="Events & dialogue" description={`Upcoming activities, past events and public-engagement updates from ${SITE_NAME}.`} />
+      <PageHero eyebrow="Events & dialogue" title="Bringing people together for climate action." copy="Explore confirmed upcoming events and published reports from past dialogues. Dates and outcomes are shared when verified." photo="/cwa-media/IMG_0423.jpg" compact />
+      <section className="section-space"><div className="site-container">
+        {events.loading ? <LoadingState label="Loading events…" /> : events.error ? <ErrorState error={events.error} /> : <>
+          <SectionTitle eyebrow="Upcoming events" title="Find your next moment to take part." copy="Dates, locations and registration details are published when confirmed." />
+          {upcoming.length ? <div className="story-grid">{upcoming.map((item) => <StoryCard key={item.id} item={item} kind="event" />)}</div> : <EmptyState title="No upcoming events are currently announced." copy="Check back for confirmed events and registration information." />}
+          {undated.length > 0 && <section className="event-undated"><SectionTitle eyebrow="Updates" title="Event details to be confirmed" copy="These event records do not yet have a confirmed date." /><div className="story-grid">{undated.map((item) => <StoryCard key={item.id} item={item} kind="event" />)}</div></section>}
+          <section className="event-past"><SectionTitle eyebrow="Past events & reports" title="Conversations that have taken place." copy="Published event reports and past dialogue records are listed here." />{past.length ? <div className="story-grid">{past.map((item) => <StoryCard key={item.id} item={item} kind="event" />)}</div> : <EmptyState title="No past event reports are published yet." copy="Summaries and reports will appear here when they are reviewed and approved." />}</section>
+        </>}
+      </div></section>
       <CTASection title="Bring a climate conversation to your community." button="Start an initiative" to="/get-involved#start-initiative" />
     </>
   );
@@ -622,7 +816,17 @@ function PartnershipsPage() {
 function ContactPage() {
   const [search] = useSearchParams();
   const subject = search.get("subject");
-  const subjectLabel = subject === "initiative" ? "Start a climate initiative" : subject === "campaigns" ? "Support a campaign" : "";
+  const knownSubjects = {
+    initiative: "Start a climate initiative",
+    campaigns: "Support a campaign",
+    editorial: "Editorial or story enquiry",
+    training: "Training enquiry",
+    "newsletter-unsubscribe": "Request to withdraw newsletter consent",
+    work: "Enquiry about our work",
+    research: "Research collaboration enquiry",
+    programme: "Proposed programme enquiry"
+  };
+  const subjectLabel = knownSubjects[subject] || (subject && subject.length <= 160 ? subject : "");
   const fields = subjectLabel ? contactFields.map((field) => field.name === "subject" ? { ...field, defaultValue: subjectLabel } : field) : contactFields;
   return <FormPage type="contact" eyebrow="Say hello" title="Let's start a conversation." copy="Questions, ideas, media enquiries or just a note of support — we'd be glad to hear from you." formTitle="Send a message" fields={fields} imageSrc={image.youth} />;
 }
@@ -634,7 +838,7 @@ function LegalPage({ type }) {
     <>
       <Meta title={title} description={`${title} for the ${SITE_NAME} website.`} />
       <PageHero eyebrow="Website information" title={title} copy={`Clear information about using the ${SITE_NAME} website.`} compact />
-      <section className="section-space"><div className="site-container legal-copy"><h2>{isPrivacy ? "Your information matters." : "Using this website."}</h2><p>{isPrivacy ? `When you submit a form, ${SITE_NAME} stores the details you provide so the team can respond to your enquiry. Newsletter sign-ups are stored as contact requests. Access to these records is restricted to authorised website administrators.` : `The ${SITE_NAME} website shares information about the organisation's mission, programs and climate action. Please contact us if you need permission to reuse any original content.`}</p><h3>{isPrivacy ? "Information and contact" : "Accuracy and updates"}</h3><p>{isPrivacy ? `We do not ask for sensitive personal information in our public forms. Optional Google Analytics is only loaded if it is configured and you opt in; you can change that choice through Cookie preferences in the footer. If you have a question about a submission or would like it removed, please contact ${SITE_NAME} using the contact form.` : "Program information, event details and impact figures are maintained by authorised administrators. Proposed targets are labelled and should not be treated as verified results."}</p><Link className="card-link" to="/contact">Contact {SITE_NAME} <ArrowRight size={15} /></Link></div></section>
+      <section className="section-space"><div className="site-container legal-copy"><h2>{isPrivacy ? "Your information matters." : "Using this website."}</h2><p>{isPrivacy ? `When you submit a form, ${SITE_NAME} stores the details you provide so the team can respond to your enquiry. Newsletter sign-ups are stored as requests; an automated mailing service is not currently configured. Access to these records is restricted to authorised website administrators.` : `The ${SITE_NAME} website shares information about the organisation's mission, programs and climate action. Please contact us if you need permission to reuse any original content.`}</p><h3>{isPrivacy ? "Information and contact" : "Accuracy and updates"}</h3><p>{isPrivacy ? `We do not ask for sensitive personal information in our public forms. Optional Google Analytics is only loaded if it is configured and you opt in; you can change that choice through Cookie preferences in the footer. You can request withdrawal of newsletter consent or deletion of a submission by contacting ${SITE_NAME} using the contact form.` : "Program information, event details and impact figures are maintained by authorised administrators. Proposed targets are labelled and should not be treated as verified results."}</p><Link className="card-link" to="/contact">Contact {SITE_NAME} <ArrowRight size={15} /></Link></div></section>
     </>
   );
 }
@@ -677,17 +881,36 @@ function LivePage() {
   );
 }
 
+function RouteScrollManager() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      const target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+      if (target) target.scrollIntoView({ block: "start" });
+      else window.scrollTo({ top: 0, behavior: "auto" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [pathname, hash]);
+  return null;
+}
+
 function PublicSite({ settings, settingsError }) {
   return (
     <>
     <Analytics />
     <SiteLayout settings={settings} settingsError={settingsError}>
+      <RouteScrollManager />
       <Routes>
         <Route path="/" element={<HomePage settings={settings} />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/mission" element={<MissionPage />} />
+        <Route path="/work" element={<OurWorkPage />} />
+        <Route path="/work/:slug" element={<WorkAreaPage />} />
         <Route path="/programs" element={<ProgramsPage />} />
-        <Route path="/programs/:slug" element={<ProgramDetailPage />} />
+        <Route path="/programs/:slug" element={<Navigate to="/programs" replace />} />
+        <Route path="/academy" element={<AcademyPage />} />
+        <Route path="/research" element={<ResearchPage />} />
+        <Route path="/resources" element={<ResourcesPage />} />
         <Route path="/projects" element={<ProjectsPage />} />
         <Route path="/projects/:slug" element={<EntryDetailPage type="project" />} />
         <Route path="/news" element={<NewsPage />} />

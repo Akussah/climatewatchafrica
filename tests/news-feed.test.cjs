@@ -75,7 +75,7 @@ test("article image fallback only accepts Open Graph images from the source site
   assert.equal(extractArticleImage(`<meta property="og:image" content="${image}">${"x".repeat(2 * 1024 * 1024)}`), "");
 });
 
-test("article image fetching blocks off-site redirects and oversized responses", async () => {
+test("article image fetching validates redirects, reads large-page metadata, and caps body reads", async () => {
   const originalFetch = global.fetch;
   const requests = [];
   try {
@@ -91,6 +91,23 @@ test("article image fetching blocks off-site redirects and oversized responses",
     };
     assert.equal(await fetchArticleImage("https://climatewatchonline.com/story/"), "");
     assert.deepEqual(requests, ["https://climatewatchonline.com/story/"]);
+
+    requests.length = 0;
+    const image = "https://climatewatchonline.com/wp-content/uploads/featured.jpg";
+    const largePage = new TextEncoder().encode(`<html><head><meta property="og:image" content="${image}"></head><body>${"x".repeat(2 * 1024 * 1024)}</body></html>`);
+    global.fetch = async (url) => ({
+      status: 200,
+      ok: true,
+      url: String(url),
+      headers: new Headers({ "content-length": String(largePage.byteLength) }),
+      body: new ReadableStream({
+        start(controller) {
+          controller.enqueue(largePage);
+          controller.close();
+        }
+      })
+    });
+    assert.equal(await fetchArticleImage("https://climatewatchonline.com/story/"), image);
 
     requests.length = 0;
     global.fetch = async (url) => {
