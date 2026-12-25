@@ -430,15 +430,14 @@ function HomePage({ settings }) {
 
 function AboutPage() {
   const values = [
-    ["Editorial Independence", "We uphold independent journalism and seek to remain free from undue influence."],
-    ["Integrity", "We aim to act honestly, transparently and ethically across all our work."],
-    ["Accountability", "We promote responsibility and transparency in environmental and climate governance."],
-    ["Environmental Justice", "We amplify concerns about unequal environmental and climate impacts."],
-    ["Inclusion", "We seek meaningful opportunities for women, young people, vulnerable groups and local communities to participate."],
-    ["Evidence and Credibility", "We promote accurate, verified and research-informed information."],
-    ["African Perspectives", "We advance African voices, experiences, knowledge and solutions."],
-    ["Collaboration", "We build meaningful partnerships to strengthen climate action."],
-    ["Innovation", "We welcome new ideas, technologies and communication approaches."]
+    ["Integrity and Editorial Independence", "We uphold truth, accuracy, fairness and transparency in everything we do. We are committed to credible, evidence-based journalism and independent reporting free from undue political, commercial or institutional influence."],
+    ["Climate Justice and Equity", "We champion fairness, inclusion and equal representation in climate and environmental conversations. We amplify the voices of communities and populations most affected by climate change, particularly women, children, young people and vulnerable groups."],
+    ["African Voices and Perspectives", "We place African experiences, knowledge, priorities and solutions at the centre of climate and environmental discourse. We believe African communities must have the opportunity to shape the decisions that affect their environment and future."],
+    ["Accountability and Transparency", "We promote responsible leadership, good environmental governance and accountability in the management of natural resources and the implementation of climate commitments. We believe transparency is essential to building public trust and driving change."],
+    ["Excellence and Innovation", "We strive for excellence in journalism, research, communication and programme delivery. We embrace innovation, technology, data and creative approaches to make climate information accessible, relevant and impactful."],
+    ["Collaboration and Partnership", "We believe lasting environmental progress requires collective action. We build meaningful partnerships with media organisations, civil society, governments, academia, development institutions, businesses and local communities while safeguarding our independence."],
+    ["Sustainability and Responsibility", "We promote environmental stewardship, responsible resource management and sustainable development. We are committed to advancing solutions that protect ecosystems, strengthen communities and safeguard the interests of future generations."],
+    ["Action and Impact", "We believe information should inspire action. Through journalism, storytelling, research, engagement and advocacy, we seek to transform awareness into informed participation, accountability and meaningful environmental change."]
   ];
   const blocks = [
     ["who-we-are", "Who We Are", "Climate Watch Africa is an independent African climate media, journalism, storytelling, research and public engagement organisation advancing climate accountability, environmental justice, informed public participation and sustainable development."],
@@ -456,7 +455,7 @@ function AboutPage() {
       <PageHero eyebrow={`About ${SITE_NAME}`} title={pageContent.about.title} copy={pageContent.about.summary} photo={pageContent.about.image} />
       <section className="section-space about-detail" id="approach"><div className="site-container about-detail-grid"><Photo src="/cwa-media/IMG_0383.jpg" alt="Climate Watch Africa representatives at a partnership discussion" /><div><Eyebrow>Our approach</Eyebrow><h2>Listen locally.<br />Report credibly.<br /><span>Act for justice.</span></h2><p>We connect climate information, journalism, research and public engagement. Our work honours African evidence and lived experience while advancing accountability, inclusion and sustainable development.</p><ButtonLink to="/mission">Discover our mission</ButtonLink></div></div></section>
       <section className="section-space bg-soft"><div className="site-container anchored-content">{blocks.map(([id, title, text], index) => <article id={id} className="about-anchor-card" key={id}><span className="anchor-index">0{index + 1}</span><div><h2>{title}</h2><p>{text}</p></div><ChevronRight size={18} /></article>)}</div></section>
-      <section className="section-space" id="values"><div className="site-container"><SectionTitle eyebrow="What guides us" title="Our core values" copy="The principles that guide how Climate Watch Africa works and engages with the public." /><div className="values-grid">{values.map(([title, copy], index) => <article className="value-card" key={title}><small>0{index + 1}</small><h2>{title}</h2><p>{copy}</p></article>)}</div></div></section>
+      <section className="section-space" id="values"><div className="site-container"><SectionTitle eyebrow="Our core values" title="The principles that guide us." copy="Our values define who we are, guide how we work and shape the impact we seek to create. They reflect our commitment to credible journalism, environmental protection, climate justice and sustainable development across Africa." /><p className="values-intro">These principles inform our storytelling, research, programmes, partnerships and engagement with the communities we serve.</p><div className="values-grid">{values.map(([title, copy], index) => <article className="value-card" key={title}><small>0{index + 1}</small><h2>{title}</h2><p>{copy}</p></article>)}</div><div className="values-commitment"><Eyebrow light>Our commitment</Eyebrow><h2>These values are more than institutional principles.</h2><p>They are the foundation of our identity and the standards by which we measure our work.</p><p>At Climate Watch Africa, we are committed to informing the public, amplifying African voices, strengthening accountability and advancing solutions for a more sustainable and climate-resilient Africa.</p><strong>CLIMATE ACTION NOW.</strong></div></div></section>
       <CTASection />
     </>
   );

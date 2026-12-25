@@ -261,11 +261,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .programme-card h2, .programme-card h3 { margin: 8px 0; color: var(--forest); font: 800 17px/1.3 var(--display); letter-spacing: -.04em; }
 .programme-card p { min-height: 65px; margin: 0 0 15px; color: var(--muted); font-size: 11px; line-height: 1.7; }
 .programme-card .card-link { font-size: 10px; }
-.values-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 15px; margin-top: 32px; }
-.value-card { min-height: 175px; padding: 22px; background: white; border: 1px solid var(--line); border-radius: 6px; }
+.values-intro { max-width: 670px; margin: 18px 0 0; color: var(--muted); font-size: 13px; line-height: 1.8; }
+.values-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 15px; margin-top: 24px; }
+.value-card { padding: 22px; background: white; border: 1px solid var(--line); border-radius: 6px; }
 .value-card > small { color: #83a473; font: 800 10px var(--display); }
-.value-card h2 { margin: 15px 0 7px; color: var(--forest); font: 800 16px/1.3 var(--display); letter-spacing: -.035em; }
-.value-card p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.75; }
+.value-card h2 { margin: 12px 0 7px; color: var(--forest); font: 800 16px/1.3 var(--display); letter-spacing: -.035em; }
+.value-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
+.values-commitment { margin-top: 26px; padding: 30px 32px; color: white; background: var(--forest); border-radius: 6px; }
+.values-commitment .eyebrow { color: #d3efb1; }
+.values-commitment h2 { margin: 12px 0 8px; color: white; font: 800 25px/1.2 var(--display); letter-spacing: -.045em; }
+.values-commitment p { max-width: 790px; margin: 8px 0; color: rgba(255,255,255,.78); font-size: 13px; line-height: 1.8; }
+.values-commitment > strong { display: inline-block; margin-top: 12px; color: var(--lime); font: 800 12px var(--display); letter-spacing: .12em; }
 .event-undated, .event-past { margin-top: 64px; }
 .home-cta-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
 .work-card { display: flex; flex-direction: column; align-items: flex-start; color: inherit; }
@@ -760,6 +766,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .about-home-grid { gap: 45px; }
   .work-card-grid, .programme-grid, .resource-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .values-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .values-commitment { padding: 23px 20px; }
+  .values-commitment h2 { font-size: 22px; }
   .institution-feature, .academy-home-grid, .partner-home-grid { gap: 32px; }
   .newsletter-home-grid { gap: 35px; }
   .footer-main { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 32px 40px; }
